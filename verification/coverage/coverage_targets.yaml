@@ -1,0 +1,13 @@
+# Coverage Target Criteria
+targets:
+  line_coverage_pct: 90.0
+  branch_coverage_pct: 85.0
+  toggle_coverage_pct: 85.0
+  fsm_state_coverage_pct: 100.0
+  fsm_transition_coverage_pct: 90.0
+
+functional_targets:
+  opcode_coverage: 100.0
+  hazard_cross_coverage: 100.0
+  bus_slave_access_coverage: 100.0
+  peripheral_interrupt_coverage: 100.0

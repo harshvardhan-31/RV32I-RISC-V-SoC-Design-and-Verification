@@ -1,0 +1,17 @@
+# Coverage Collection Configuration
+verilator:
+  flags:
+    - "--coverage"
+    - "--coverage-line"
+    - "--coverage-toggle"
+    - "--coverage-user"
+  output_file: "coverage.dat"
+
+functional:
+  sample_on: "posedge clk_i"
+  reset_signal: "rst_ni"
+  monitor_module: "functional_coverage_monitor"
+
+reporting:
+  report_markdown: "reports/coverage/phase5/coverage_summary.md"
+  report_csv: "reports/coverage/phase5/coverage_summary.csv"

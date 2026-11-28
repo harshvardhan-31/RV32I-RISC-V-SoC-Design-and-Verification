@@ -181,6 +181,26 @@ test_soc_top: dirs
 
 test_phase4: test_unit_phase4 test_soc_bus test_soc_top
 
+# Phase 5 Verification & Validation
+BUILD_DIR_P5 := build/phase5
+REPORT_DIR_P5 := reports/verification/phase5
+
+test_phase5_arch: dirs
+	@bash scripts/run_phase5_arch_tests.sh
+
+test_phase5_iss: dirs
+	@bash scripts/run_phase5_iss.sh
+
+test_phase5_random: dirs
+	@bash scripts/run_phase5_random.sh
+
+coverage_phase5: dirs
+	@bash scripts/run_phase5_coverage.sh
+
+test_phase5: test_phase5_arch test_phase5_iss test_phase5_random coverage_phase5
+
+test_all: test_phase2 test_phase3 test_phase4 test_phase5
+
 lint:
 	@bash scripts/lint_phase2.sh
 

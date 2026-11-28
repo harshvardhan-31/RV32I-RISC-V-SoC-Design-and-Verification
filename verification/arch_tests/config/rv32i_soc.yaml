@@ -1,0 +1,32 @@
+# Target Specification: RV32I SoC
+name: rv32i_soc
+isa: RV32I
+endianness: little
+xlen: 32
+
+hardware:
+  cpu:
+    cores: 1
+    type: "5-stage in-order pipeline"
+    hazard_handling: "hardware forwarding and load-use interlock stall"
+    branch_prediction: "static not-taken, resolve in EX"
+  memory:
+    instruction_memory:
+      base_addr: "0x00000000"
+      size_bytes: 65536
+      latency_cycles: 1
+    data_memory:
+      base_addr: "0x10000000"
+      size_bytes: 65536
+      latency_cycles: 1
+  peripherals:
+    uart: "0x20000000"
+    spi:  "0x20001000"
+    timer: "0x20002000"
+    intc: "0x20003000"
+
+features:
+  unaligned_access: false
+  csr_support: false
+  privileged_modes: []
+  interrupt_support: "memory-mapped controller with external irq pin"
