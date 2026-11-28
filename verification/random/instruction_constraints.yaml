@@ -1,0 +1,25 @@
+# Instruction Weights and Constraints for Random Generator
+weights:
+  r_type: 35
+  i_type: 30
+  load: 12
+  store: 10
+  branch: 8
+  jump: 3
+  upper_imm: 2
+
+hazards:
+  raw_dependency_rate: 0.40
+  load_use_hazard_rate: 0.15
+  branch_dependency_rate: 0.20
+  consecutive_rd_reuse_rate: 0.10
+
+memory:
+  base_address: "0x10000000"
+  max_offset: 16380
+  alignment_enforced: true
+
+control_flow:
+  max_loop_iterations: 16
+  max_forward_branch_distance: 12
+  max_backward_branch_distance: 8

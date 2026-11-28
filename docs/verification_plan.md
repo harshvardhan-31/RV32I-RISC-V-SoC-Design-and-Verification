@@ -1,4 +1,4 @@
-# Verification Plan — RV32I RISC-V SoC (Phases 1 through 4)
+# Verification Plan — RV32I RISC-V SoC (Phases 1 through 5)
 
 ## 1. Overview & Verification Strategy
 
@@ -6,6 +6,8 @@ The verification strategy progresses through stratified layers:
 1. **Unit Verification**: Individual RTL modules verified in isolation with cycle-accurate, self-checking testbenches.
 2. **Subsystem Integration**: Verification of interacting modules (e.g. Pipeline with Hazard/Forwarding units, Interconnect with Memory and Peripherals).
 3. **SoC System Integration**: Full top-level processor verification executing firmware instructions, exercising memory and MMIO peripherals.
+4. **Official Conformance & Differential ISS**: RISC-V ACT4 architectural compliance and step-and-compare differential verification against golden reference model (Spike).
+5. **Constrained-Random & Coverage Closure**: Constrained-random instruction regression (100+ seeds) and SystemVerilog code/functional coverage closure.
 
 ---
 
@@ -38,3 +40,11 @@ The verification strategy progresses through stratified layers:
 | `tb_interrupt_controller.sv`| Unit | `interrupt_controller.sv`| 4 sticky pending channels, enable masking, W1C clear, priority |
 | `tb_soc_bus_integration.sv` | System | Bus Subsystem | MMIO roundtrips across all 5 slave spaces, unmapped error response |
 | `tb_rv32i_soc_top.sv` | System | `rv32i_soc_top.sv` | CPU execution, DMEM store/load, Timer MMIO, 2-flop synchronizers, IRQ |
+
+### Phase 5 Verification & Validation Testbenches
+| Testbench / Harness | Level | Targets | Checks |
+|---|---|---|---|
+| `tb_arch_test.sv` | Architectural | `rv32i_soc_top.sv` | Official ACT4 compliance, signature extraction, `tohost` termination |
+| `tb_differential.sv` | Differential | `rv32i_soc_top.sv` | Lockstep instruction retirement trace vs. Spike golden ISS model |
+| `tb_random_regression.sv`| Random | `rv32i_soc_top.sv` | Constrained-random assembly sequences (100 deterministic seeds) |
+| `functional_coverage_monitor.sv` | Monitor | Full SoC | Covergroups for RV32I opcodes, hazard cross-coverage, bus & interrupts |

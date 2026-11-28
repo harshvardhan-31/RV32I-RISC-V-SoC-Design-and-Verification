@@ -47,10 +47,14 @@ Status: Completed
 - [x] Simulation and lint scripts in `scripts/run_phase4_sim.sh`, `scripts/lint_phase4.sh`, and updated `Makefile`
 
 ## Phase 5 — Verification & Validation
-Status: Planned
-- [ ] Compliance testing with official RISC-V architectural tests (riscv-arch-test)
-- [ ] Random instruction regression testing against Spike / Sail reference models
-- [ ] Code coverage collection (line, toggle, branch, FSM condition coverage)
+Status: Completed
+- [x] Official RISC-V architectural compliance test integration (ACT4) in `verification/arch_tests/`
+- [x] Spike ISS reference model differential verification framework in `verification/iss/`
+- [x] Constrained-random instruction generation (100 deterministic seeds) in `verification/random/`
+- [x] 22 Corner-case directed assembly programs in `programs/phase5/`
+- [x] SystemVerilog testbenches in `testbench/phase5/`: `tb_arch_test.sv`, `tb_differential.sv`, `tb_random_regression.sv`
+- [x] Code and functional coverage infrastructure in `verification/coverage/`: line, toggle, branch, FSM, and covergroups
+- [x] Complete regression automation in `scripts/run_phase5_*.sh` and root `Makefile`
 
 ## Phase 6 — Synthesis & Physical Design
 Status: Planned
