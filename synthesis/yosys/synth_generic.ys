@@ -1,0 +1,53 @@
+# ==============================================================================
+# Yosys Generic Synthesis Script (Technology-Independent)
+# Target Top: rv32i_soc_top
+# ==============================================================================
+
+# Read SystemVerilog RTL files
+read_verilog -sv rtl/core/pc_unit.sv
+read_verilog -sv rtl/core/if_id_reg.sv
+read_verilog -sv rtl/core/instruction_decoder.sv
+read_verilog -sv rtl/core/immediate_generator.sv
+read_verilog -sv rtl/core/control_unit.sv
+read_verilog -sv rtl/core/register_file.sv
+read_verilog -sv rtl/core/id_ex_reg.sv
+read_verilog -sv rtl/core/alu.sv
+read_verilog -sv rtl/core/ex_mem_reg.sv
+read_verilog -sv rtl/core/load_store_unit.sv
+read_verilog -sv rtl/core/mem_wb_reg.sv
+read_verilog -sv rtl/core/hazard_unit.sv
+read_verilog -sv rtl/core/forwarding_unit.sv
+read_verilog -sv rtl/core/cpu_core.sv
+
+read_verilog -sv rtl/memory/instruction_memory.sv
+read_verilog -sv rtl/memory/data_memory.sv
+read_verilog -sv rtl/bus/bus_interconnect.sv
+read_verilog -sv rtl/peripherals/uart_controller.sv
+read_verilog -sv rtl/peripherals/spi_master.sv
+read_verilog -sv rtl/peripherals/timer.sv
+read_verilog -sv rtl/peripherals/interrupt_controller.sv
+read_verilog -sv rtl/top/rv32i_soc_top.sv
+
+# Elaborate hierarchy
+hierarchy -check -top rv32i_soc_top
+
+# Convert high-level behavioral processes to RTL netlist
+procs
+opt
+
+# Memory inference and mapping
+memory -nomap
+opt
+
+# Check for latches, undriven nets, and multiple drivers
+check -assert
+
+# Generic synthesis passes
+synth -top rv32i_soc_top -flatten
+
+# Print statistics
+stat
+
+# Write generic netlist
+write_verilog -noattr build/synthesis/rv32i_soc_top_generic.v
+write_json build/synthesis/rv32i_soc_top_generic.json

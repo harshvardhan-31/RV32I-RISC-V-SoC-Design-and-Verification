@@ -1,6 +1,6 @@
-# Synthesis and Physical Design Preparation
+# Synthesis and Physical Design Architecture
 
-> All files here are **templates**. No synthesis, STA, placement, routing or GDSII has been run. Area, timing and power numbers will appear only in `reports/` after real runs.
+> **Implementation Baseline (Phase 6)**: Configured targeting the **SkyWater SKY130 (130nm)** process with high-density cells (`sky130_fd_sc_hd`). Complete tool scripts, SDC constraints, and OpenROAD flow automation implemented. In environments without local EDA installations, runs are marked as `Not run (toolchain unavailable in host environment)` without fabricated numbers.
 
 ## Flow
 ```mermaid
@@ -10,35 +10,33 @@ flowchart TD
   LINT --> SIM[Simulation + self-checking TB - Phase 5]
   SIM --> COV[Coverage + regression]
   COV --> SYN[Yosys synthesis - Phase 6]
-  SDC[SDC constraints] --> SYN
-  PDK[PDK + std-cell library TBD] --> SYN
+  SDC[SDC constraints @ 50 MHz] --> SYN
+  PDK[SkyWater SKY130 PDK sky130_fd_sc_hd] --> SYN
   SYN --> STA1[Post-synthesis STA - OpenSTA]
-  STA1 --> FP[OpenROAD floorplan]
-  FP --> PL[Placement] --> CTS[Clock tree synthesis] --> RT[Routing]
-  RT --> STA2[Post-route STA]
+  STA1 --> FP[OpenROAD floorplan 45% util]
+  FP --> PL[Placement] --> CTS[TritonCTS] --> RT[TritonRoute]
+  RT --> STA2[Post-route STA with SPEF]
   STA2 --> DRC[DRC / LVS - Magic, Netgen, KLayout]
-  DRC --> GDS[GDSII]
+  DRC --> GDS[GDSII Layout]
   STA2 -. timing fail .-> SYN
 ```
 
-## 1. RTL simulation
-- Tools: Icarus Verilog (`iverilog -g2012`) or Verilator. Script: `scripts/run_sim.sh`.
-- Waveforms: VCD/FST, viewed in GTKWave. Waveforms are git-ignored.
+## 1. RTL Simulation & Readiness Gate
+- Tools: Icarus Verilog (`iverilog -g2012`), Verilator.
+- Readiness report: `reports/physical_design/phase5_readiness.md`.
 
-## 2. Yosys synthesis
-- Script: `synthesis/yosys/synth.ys`. Generic synthesis first (`synth -top rv32i_soc_top`), then technology mapping with the chosen Liberty file (TBD).
-- Outputs: gate-level netlist and `stat` report to `reports/synthesis/`.
+## 2. Yosys Synthesis
+- Scripts: `synthesis/yosys/synth_generic.ys` (technology-independent) and `synthesis/yosys/synth_sky130.ys` (SkyWater 130nm mapped).
+- Manifest: `synthesis/yosys/rtl_sources.f`.
+- Outputs: Gate-level netlist and cell statistics written to `reports/synthesis/`.
 
-## 3. Timing constraints
-- File: `constraints/rv32i_soc.sdc`. Clock period **TBD** — chosen after first synthesis, not assumed.
-- I/O delays, uncertainty and transition limits TBD per PDK.
+## 3. Timing Constraints (SDC)
+- File: `constraints/rv32i_soc.sdc` (50 MHz / 20.0 ns main clock target).
+- Exceptions: `constraints/rv32i_soc_exceptions.sdc` isolating asynchronous boundaries (`uart_rx_i`, `spi_miso_i`, `ext_irq_i`).
 
-## 4. OpenROAD physical design
-- Config: `physical_design/openroad/config.mk` (ORFS-style) — floorplan utilization, aspect ratio, placement density TBD.
-- Steps: floorplan → IO placement → global/detailed placement → CTS → global/detailed routing → filler → STA → DRC/LVS.
+## 4. OpenROAD Physical Design
+- Platform: `sky130hd` (OpenROAD-flow-scripts configuration in `physical_design/openroad/config.mk`).
+- Scripts: `floorplan.tcl` → `placement.tcl` → `cts.tcl` → `routing.tcl` → `final_reports.tcl`.
 
-## 5. Area and timing reports
-Required per run: commit hash, PDK and library version, tool versions, command, SDC, and report files. Template: `reports/REPORT_TEMPLATE.md`.
-
-## 6. GDSII generation
-Produced only by the real flow (OpenROAD/KLayout/Magic). DRC- and LVS-clean status must be backed by logs.
+## 5. Memory Macro Strategy
+- Inferred 128 KiB memory space requires multi-banked SRAM macros (e.g. OpenRAM `sky130_sram_2kbyte_1rw1r_32x512_8`). Detailed in `docs/phase6_memory_implementation.md`.

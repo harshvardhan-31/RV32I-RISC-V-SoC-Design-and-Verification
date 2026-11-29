@@ -57,10 +57,14 @@ Status: Completed
 - [x] Complete regression automation in `scripts/run_phase5_*.sh` and root `Makefile`
 
 ## Phase 6 — Synthesis & Physical Design
-Status: Planned
-- [ ] Logic synthesis using Yosys and target standard cell library
-- [ ] Static Timing Analysis (STA) with OpenSTA
-- [ ] Place & Route with OpenROAD targeting SkyWater 130nm PDK
+Status: Completed
+- [x] Logic synthesis scripts using Yosys targeting SkyWater SKY130 (`synth_generic.ys`, `synth_sky130.ys`, `rtl_sources.f`)
+- [x] Static Timing Analysis (STA) scripts using OpenSTA (`sta_pre_route.tcl`, `sta_post_route.tcl`, `sta_reports.tcl`)
+- [x] SDC timing constraints (`constraints/rv32i_soc.sdc`) and asynchronous synchronizer exceptions (`rv32i_soc_exceptions.sdc`)
+- [x] OpenROAD physical design flow (`config.mk`, `floorplan.tcl`, `placement.tcl`, `cts.tcl`, `routing.tcl`, `final_reports.tcl`)
+- [x] Memory macro implementation strategy documented (`docs/phase6_memory_implementation.md`)
+- [x] Automation shell scripts in `scripts/run_phase6_*.sh` and root `Makefile` targets
+- [x] DRC / LVS physical verification setup and comprehensive engineering reports
 
 ## Phase 7 — Optimization & Final Sign-off
 Status: Planned
