@@ -9,6 +9,7 @@ RV32I_Phase2_Pipelined_Processor/
 RV32I_Phase3_Hazard_Forwarding/
 RV32I_Phase4_Memory_Peripheral_Integration/
 RV32I_Phase5_Verification_Validation/
+RV32I_Phase6_Synthesis_Physical_Design/
 
 # Temporary and local scripts
 scripts/*.ps1

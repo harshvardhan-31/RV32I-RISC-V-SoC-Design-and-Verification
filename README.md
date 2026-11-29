@@ -2,8 +2,8 @@
 
 A 32-bit RV32I RISC-V System-on-Chip (SoC) featuring an in-order five-stage pipelined CPU (IF, ID, EX, MEM, WB), hardware hazard detection, full data forwarding, a 64 KiB instruction memory, a 64 KiB byte-masked data memory, a custom single-master 5-slave crossbar interconnect, and memory-mapped peripherals (UART, SPI Master, 32-bit Timer, Interrupt Controller).
 
-> **Project Status: Phase 5 — Verification and Validation (Completed)**  
-> Comprehensive verification environment featuring official RISC-V Architectural Test suite (ACT4) integration, Spike reference model differential verification, constrained-random instruction generation (100 deterministic seeds), 22 corner-case directed assembly programs, and SystemVerilog code/functional coverage monitors.
+> **Project Status: Phase 6 — Synthesis and Physical Design (Completed)**  
+> Complete RTL-to-GDSII ASIC physical design framework targeting SkyWater SKY130 (130nm) with high-density cells (`sky130_fd_sc_hd`). Features Yosys synthesis scripts (`synth_generic.ys`, `synth_sky130.ys`), SDC timing constraints (`constraints/rv32i_soc.sdc` @ 50 MHz), OpenSTA timing analysis (`sta_pre_route.tcl`, `sta_post_route.tcl`), OpenROAD physical design flow (`config.mk`, floorplan, placement, TritonCTS, TritonRoute), memory macro implementation architecture, and complete automation scripts.
 
 ---
 
@@ -16,7 +16,7 @@ A 32-bit RV32I RISC-V System-on-Chip (SoC) featuring an in-order five-stage pipe
 | **Phase 3** | **Hazard Detection & Forwarding** | **Completed** | `hazard_unit.sv`, `forwarding_unit.sv`, CPU integration, self-checking TBs, programs without NOPs |
 | **Phase 4** | **Memory Subsystem & Peripheral Integration** | **Completed** | 64K IMEM, 64K DMEM, bus interconnect, UART, SPI, Timer, INTC, `rv32i_soc_top`, 9 TBs, firmware |
 | **Phase 5** | **Verification & Validation** | **Completed** | ACT4 compliance suite, Spike differential testing, 100-seed random generator, 22 directed tests, coverage |
-| **Phase 6** | Synthesis & Physical Design | Planned | Yosys synthesis, OpenROAD P&R, SDC constraints, SkyWater 130nm GDSII |
+| **Phase 6** | **Synthesis & Physical Design** | **Completed** | SkyWater 130nm mapping, Yosys scripts, SDC constraints, OpenSTA STA, OpenROAD P&R flow, GDSII export |
 | **Phase 7** | Optimization & Final Sign-off | Planned | Timing/area optimization, power analysis, final documentation |
 
 ---

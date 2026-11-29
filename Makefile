@@ -213,5 +213,42 @@ lint_phase4:
 firmware:
 	@bash scripts/build_firmware.sh
 
+# Phase 6 Synthesis & Physical Design
+phase6_precheck:
+	@bash scripts/run_phase6_precheck.sh
+
+synth_generic:
+	@bash scripts/run_phase6_synthesis.sh
+
+synth_sky130:
+	@bash scripts/run_phase6_synthesis.sh
+
+sta_pre_route:
+	@bash scripts/run_phase6_sta.sh
+
+floorplan:
+	@bash scripts/run_phase6_floorplan.sh
+
+place:
+	@bash scripts/run_phase6_pnr.sh
+
+cts:
+	@bash scripts/run_phase6_pnr.sh
+
+route:
+	@bash scripts/run_phase6_pnr.sh
+
+sta_post_route:
+	@bash scripts/run_phase6_sta.sh
+
+drc:
+	@bash scripts/run_phase6_drc.sh
+
+lvs:
+	@bash scripts/run_phase6_lvs.sh
+
+phase6_all:
+	@bash scripts/run_phase6_all.sh
+
 clean:
 	rm -rf build/ sim_out/
