@@ -10,6 +10,7 @@ RV32I_Phase3_Hazard_Forwarding/
 RV32I_Phase4_Memory_Peripheral_Integration/
 RV32I_Phase5_Verification_Validation/
 RV32I_Phase6_Synthesis_Physical_Design/
+RV32I_Phase7_Optimization_Final_Signoff/
 
 # Temporary and local scripts
 scripts/*.ps1

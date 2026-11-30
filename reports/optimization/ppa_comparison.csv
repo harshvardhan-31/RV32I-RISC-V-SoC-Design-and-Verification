@@ -1,0 +1,16 @@
+Metric,Baseline,Optimized,Delta
+Target Clock Period (ns),20.0,20.0,0.0%
+Target Frequency (MHz),50.0,50.0,0.0%
+Worst Negative Slack (WNS ns),TBD (Unexecuted on host),TBD (Unexecuted on host),Pending EDA Run
+Total Negative Slack (TNS ns),TBD (Unexecuted on host),TBD (Unexecuted on host),Pending EDA Run
+Total Standard Cell Count,TBD (Unexecuted on host),TBD (Unexecuted on host),Pending EDA Run
+Standard Cell Area (um^2),TBD (Unexecuted on host),TBD (Unexecuted on host),Pending EDA Run
+SRAM Macro Area (um^2),Blocked (64 macros missing),Blocked (64 macros missing),Gated on OpenRAM
+Total Core Area (um^2),TBD (Unexecuted on host),TBD (Unexecuted on host),Pending EDA Run
+Placement Core Utilization (%),45.0,45.0,0.0%
+Internal Power (mW),TBD (Vectorless),TBD (Vectorless),Pending EDA Run
+Switching Power (mW),TBD (Vectorless),TBD (Vectorless),Pending EDA Run
+Leakage Power (uW),TBD (Vectorless),TBD (Vectorless),Pending EDA Run
+Total Power (mW),TBD (Vectorless),TBD (Vectorless),Pending EDA Run
+DRC Clean Status,Not Run (Tool unavailable),Not Run (Tool unavailable),Pending KLayout
+LVS Clean Status,Not Run (Tool unavailable),Not Run (Tool unavailable),Pending Netgen
