@@ -67,6 +67,12 @@ Status: Completed
 - [x] DRC / LVS physical verification setup and comprehensive engineering reports
 
 ## Phase 7 — Optimization & Final Sign-off
-Status: Planned
-- [ ] Frequency, area, and power sign-off
-- [ ] Final documentation and repository tagging
+Status: Completed
+- [x] Phase 6 physical-design baseline audit and error handling correction (`reports/optimization/phase6_baseline_audit.md`)
+- [x] Memory readiness gate analysis for 64-macro OpenRAM implementation (`docs/phase7_memory_readiness.md`)
+- [x] PPA optimization framework and Python comparison engine (`scripts/compare_phase7_ppa.py`, `ppa_comparison.csv`)
+- [x] Frequency sweeps, area breakdown, and switching power analysis methodology
+- [x] Functional regression verification confirming architectural preservation (`reports/optimization/functional_regression.md`)
+- [x] 30-Point final sign-off checklist across all seven phases (`docs/phase7_final_signoff_checklist.md`)
+- [x] Complete automation scripts in `scripts/run_phase7_*.sh` and root `Makefile` targets
+- [x] Release packaging and pre-release notes for tag `v0.7.0-physical-baseline`

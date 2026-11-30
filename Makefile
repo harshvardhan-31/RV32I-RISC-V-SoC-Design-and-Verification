@@ -250,5 +250,32 @@ lvs:
 phase6_all:
 	@bash scripts/run_phase6_all.sh
 
+# Phase 7 Optimization & Final Sign-Off
+phase7_precheck:
+	@bash scripts/run_phase7_precheck.sh
+
+phase7_baseline:
+	@bash scripts/run_phase7_baseline.sh
+
+phase7_frequency:
+	@bash scripts/run_phase7_frequency_optimization.sh
+
+phase7_area:
+	@bash scripts/run_phase7_area_optimization.sh
+
+phase7_power:
+	@bash scripts/run_phase7_power_analysis.sh
+
+phase7_ppa_compare:
+	@bash scripts/run_phase7_ppa_comparison.sh
+
+phase7_regression:
+	@bash scripts/run_phase7_regression.sh
+
+phase7_signoff:
+	@bash scripts/run_phase7_final_signoff.sh
+
+phase7_all: phase7_precheck phase7_baseline phase7_frequency phase7_area phase7_power phase7_ppa_compare phase7_regression phase7_signoff
+
 clean:
 	rm -rf build/ sim_out/

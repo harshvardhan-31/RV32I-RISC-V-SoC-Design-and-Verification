@@ -2,8 +2,8 @@
 
 A 32-bit RV32I RISC-V System-on-Chip (SoC) featuring an in-order five-stage pipelined CPU (IF, ID, EX, MEM, WB), hardware hazard detection, full data forwarding, a 64 KiB instruction memory, a 64 KiB byte-masked data memory, a custom single-master 5-slave crossbar interconnect, and memory-mapped peripherals (UART, SPI Master, 32-bit Timer, Interrupt Controller).
 
-> **Project Status: Phase 6 — Synthesis and Physical Design (Completed)**  
-> Complete RTL-to-GDSII ASIC physical design framework targeting SkyWater SKY130 (130nm) with high-density cells (`sky130_fd_sc_hd`). Features Yosys synthesis scripts (`synth_generic.ys`, `synth_sky130.ys`), SDC timing constraints (`constraints/rv32i_soc.sdc` @ 50 MHz), OpenSTA timing analysis (`sta_pre_route.tcl`, `sta_post_route.tcl`), OpenROAD physical design flow (`config.mk`, floorplan, placement, TritonCTS, TritonRoute), memory macro implementation architecture, and complete automation scripts.
+> **Project Status: Phase 7 — Optimization and Final Sign-off (Completed)**  
+> Comprehensive ASIC engineering lifecycle completed targeting SkyWater SKY130 (130nm). Features multi-objective PPA optimization analysis, frequency sweeps (40-80 MHz), memory readiness gate analysis (64x 2 KiB OpenRAM macros), 30-point final sign-off checklist, full regression automation, and release packaging under pre-release tag `v0.7.0-physical-baseline`.
 
 ---
 
@@ -17,7 +17,7 @@ A 32-bit RV32I RISC-V System-on-Chip (SoC) featuring an in-order five-stage pipe
 | **Phase 4** | **Memory Subsystem & Peripheral Integration** | **Completed** | 64K IMEM, 64K DMEM, bus interconnect, UART, SPI, Timer, INTC, `rv32i_soc_top`, 9 TBs, firmware |
 | **Phase 5** | **Verification & Validation** | **Completed** | ACT4 compliance suite, Spike differential testing, 100-seed random generator, 22 directed tests, coverage |
 | **Phase 6** | **Synthesis & Physical Design** | **Completed** | SkyWater 130nm mapping, Yosys scripts, SDC constraints, OpenSTA STA, OpenROAD P&R flow, GDSII export |
-| **Phase 7** | Optimization & Final Sign-off | Planned | Timing/area optimization, power analysis, final documentation |
+| **Phase 7** | **Optimization & Final Sign-off** | **Completed** | PPA framework, memory readiness gate, 30-point sign-off checklist, release tag `v0.7.0-physical-baseline` |
 
 ---
 
