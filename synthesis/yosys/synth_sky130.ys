@@ -1,15 +1,9 @@
 # ==============================================================================
 # Yosys Technology Mapping Script: SkyWater SKY130 (sky130_fd_sc_hd)
 # Target Top: rv32i_soc_top
+# Note: Pure Yosys script syntax (invoke with: yosys -s synthesis/yosys/synth_sky130.ys)
+#       Expects SKY130 Liberty at default PDK path; for custom PDK_ROOT use synth_sky130.tcl.
 # ==============================================================================
-
-# Ensure environment variables or defaults for SKY130 PDK
-if {![info exists env(PDK_ROOT)]} {
-    set env(PDK_ROOT) "/usr/local/share/pdk"
-}
-if {![info exists env(SKY130_LIB)]} {
-    set env(SKY130_LIB) "$env(PDK_ROOT)/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib"
-}
 
 # 1. Read RTL Manifest
 read_verilog -sv rtl/core/pc_unit.sv
@@ -46,18 +40,18 @@ memory -nomap
 opt
 
 # 4. Sequential Mapping (Flip-Flops to sky130_fd_sc_hd)
-dfflibmap -liberty $env(SKY130_LIB)
+dfflibmap -liberty /usr/local/share/pdk/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
 opt
 
 # 5. Combinational Mapping using ABC with SKY130 Liberty
-abc -liberty $env(SKY130_LIB)
+abc -liberty /usr/local/share/pdk/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
 opt_clean -purge
 
 # 6. Sanity and Quality Checks
 check -assert
 
 # 7. Print Standard-Cell Statistics
-stat -liberty $env(SKY130_LIB)
+stat -liberty /usr/local/share/pdk/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
 
 # 8. Output Netlists
 write_verilog -noattr build/synthesis/rv32i_soc_top_sky130.v

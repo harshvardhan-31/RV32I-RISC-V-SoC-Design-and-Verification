@@ -19,7 +19,8 @@ export PIN_HORIZONTAL_METAL = met3
 export PIN_VERTICAL_METAL   = met2
 
 # Power Distribution Network (PDN)
-export PDN_CFG          = $(CURDIR)/physical_design/openroad/pdn.cfg
+# Uses OpenROAD-flow-scripts platform default PDN configuration for sky130hd.
+# Custom override can be provided via PDN_TCL if needed.
 
 # Routing Layers
 export MIN_ROUTING_LAYER = met1

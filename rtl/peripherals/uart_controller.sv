@@ -110,8 +110,8 @@ module uart_controller (
             tx_holding_valid <= 1'b0;
             tx_holding_reg   <= 8'd0;
         end else begin
-            // Latch new TX data from bus write
-            if (req_i && we_i && (addr_i[11:0] == REG_TXDATA) && ctrl_tx_en_q) begin
+            // Latch new TX data from bus write (accept once per transaction)
+            if (req_i && !ready_o && we_i && (addr_i[11:0] == REG_TXDATA) && ctrl_tx_en_q && !tx_holding_valid) begin
                 if (be_i[0]) begin
                     tx_holding_reg   <= wdata_i[7:0];
                     tx_holding_valid <= 1'b1;
@@ -202,8 +202,8 @@ module uart_controller (
             rx_overrun_q     <= 1'b0;
             rx_framing_err_q <= 1'b0;
         end else begin
-            // Bus read of RXDATA consumes the byte
-            if (req_i && !we_i && (addr_i[11:0] == REG_RXDATA)) begin
+            // Bus read of RXDATA consumes the byte (once per transaction)
+            if (req_i && !ready_o && !we_i && (addr_i[11:0] == REG_RXDATA)) begin
                 rx_valid_q   <= 1'b0;
                 rx_overrun_q <= 1'b0;
             end
@@ -283,7 +283,7 @@ module uart_controller (
             error_o          <= 1'b0;
             rdata_o          <= 32'h0;
         end else begin
-            if (req_i) begin
+            if (req_i && !ready_o) begin
                 case (addr_i[11:0])
                     REG_TXDATA: begin
                         if (we_i) begin

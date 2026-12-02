@@ -8,8 +8,8 @@
    - Privileged tests in the official `riscv-arch-test` suite (e.g., `rv32i_m/privilege/`) cannot execute and are formally excluded from compliance checking.
 
 2. **Interrupt Servicing Boundary**:
-   - The SoC top (`rtl/top/rv32i_soc_top.sv`) includes an interrupt controller aggregating 8 interrupt sources and asserting an external pin `irq_o`.
-   - Because the CPU core does not contain interrupt trap vectors, asynchronous interrupt preemption is not supported by the hardware. Software must poll the interrupt controller's `INT_PENDING` and `INT_STATUS` registers at `0x2000_3000`.
+   - The SoC top (`rtl/top/rv32i_soc_top.sv`) includes an interrupt controller (`rtl/peripherals/interrupt_controller.sv`) aggregating **4 interrupt sources** (UART, SPI, Timer, External) and asserting an external pin `irq_o`.
+   - Because the CPU core does not contain interrupt trap vectors or CSRs, asynchronous interrupt preemption is not supported by the hardware. Software must poll the interrupt controller's `PENDING` (`0x00`), `ENABLE` (`0x04`), `CLEAR` (`0x08`), and reserved `PRIORITY` (`0x0C`) registers at `0x2000_3000`.
 
 3. **Memory Address Space Boundaries**:
    - Instruction Memory (`0x0000_0000 - 0x0000_FFFF`): 64 KiB, single-cycle synchronous read latency.

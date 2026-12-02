@@ -60,7 +60,7 @@ module tb_soc_bus_integration;
     bus_interconnect u_interconnect (
         .clk_i      (clk),
         .rst_ni     (rst_n),
-        .m_valid_i  (m_valid),
+        .m_req_i    (m_valid),
         .m_we_i     (m_we),
         .m_addr_i   (m_addr),
         .m_wdata_i  (m_wdata),
@@ -69,27 +69,27 @@ module tb_soc_bus_integration;
         .m_rdata_o  (m_rdata),
         .m_error_o  (m_error),
 
-        .s0_valid_o (s0_valid), .s0_we_o (s0_we), .s0_addr_o (s0_addr), .s0_wdata_o (s0_wdata), .s0_be_o (s0_be),
+        .s0_req_o   (s0_valid), .s0_we_o (s0_we), .s0_addr_o (s0_addr), .s0_wdata_o (s0_wdata), .s0_be_o (s0_be),
         .s0_ready_i (s0_ready), .s0_rdata_i (s0_rdata), .s0_error_i (s0_error),
 
-        .s1_valid_o (s1_valid), .s1_we_o (s1_we), .s1_addr_o (s1_addr), .s1_wdata_o (s1_wdata), .s1_be_o (s1_be),
+        .s1_req_o   (s1_valid), .s1_we_o (s1_we), .s1_addr_o (s1_addr), .s1_wdata_o (s1_wdata), .s1_be_o (s1_be),
         .s1_ready_i (s1_ready), .s1_rdata_i (s1_rdata), .s1_error_i (s1_error),
 
-        .s2_valid_o (s2_valid), .s2_we_o (s2_we), .s2_addr_o (s2_addr), .s2_wdata_o (s2_wdata), .s2_be_o (s2_be),
+        .s2_req_o   (s2_valid), .s2_we_o (s2_we), .s2_addr_o (s2_addr), .s2_wdata_o (s2_wdata), .s2_be_o (s2_be),
         .s2_ready_i (s2_ready), .s2_rdata_i (s2_rdata), .s2_error_i (s2_error),
 
-        .s3_valid_o (s3_valid), .s3_we_o (s3_we), .s3_addr_o (s3_addr), .s3_wdata_o (s3_wdata), .s3_be_o (s3_be),
+        .s3_req_o   (s3_valid), .s3_we_o (s3_we), .s3_addr_o (s3_addr), .s3_wdata_o (s3_wdata), .s3_be_o (s3_be),
         .s3_ready_i (s3_ready), .s3_rdata_i (s3_rdata), .s3_error_i (s3_error),
 
-        .s4_valid_o (s4_valid), .s4_we_o (s4_we), .s4_addr_o (s4_addr), .s4_wdata_o (s4_wdata), .s4_be_o (s4_be),
+        .s4_req_o   (s4_valid), .s4_we_o (s4_we), .s4_addr_o (s4_addr), .s4_wdata_o (s4_wdata), .s4_be_o (s4_be),
         .s4_ready_i (s4_ready), .s4_rdata_i (s4_rdata), .s4_error_i (s4_error)
     );
 
     // 2. Data Memory (Slave 0)
-    data_memory #(.SIZE_BYTES(4096)) u_data_memory (
+    data_memory #(.MEM_SIZE_BYTES(4096)) u_data_memory (
         .clk_i   (clk),
         .rst_ni  (rst_n),
-        .valid_i (s0_valid),
+        .req_i   (s0_valid),
         .we_i    (s0_we),
         .addr_i  (s0_addr),
         .wdata_i (s0_wdata),
@@ -103,7 +103,7 @@ module tb_soc_bus_integration;
     uart_controller u_uart (
         .clk_i     (clk),
         .rst_ni    (rst_n),
-        .valid_i   (s1_valid),
+        .req_i     (s1_valid),
         .we_i      (s1_we),
         .addr_i    (s1_addr),
         .wdata_i   (s1_wdata),
@@ -120,7 +120,7 @@ module tb_soc_bus_integration;
     spi_master u_spi (
         .clk_i      (clk),
         .rst_ni     (rst_n),
-        .valid_i    (s2_valid),
+        .req_i      (s2_valid),
         .we_i       (s2_we),
         .addr_i     (s2_addr),
         .wdata_i    (s2_wdata),
@@ -139,7 +139,7 @@ module tb_soc_bus_integration;
     timer u_timer (
         .clk_i   (clk),
         .rst_ni  (rst_n),
-        .valid_i (s3_valid),
+        .req_i   (s3_valid),
         .we_i    (s3_we),
         .addr_i  (s3_addr),
         .wdata_i (s3_wdata),
@@ -154,7 +154,7 @@ module tb_soc_bus_integration;
     interrupt_controller u_intc (
         .clk_i       (clk),
         .rst_ni      (rst_n),
-        .valid_i     (s4_valid),
+        .req_i       (s4_valid),
         .we_i        (s4_we),
         .addr_i      (s4_addr),
         .wdata_i     (s4_wdata),

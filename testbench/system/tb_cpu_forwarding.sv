@@ -101,9 +101,9 @@ module tb_cpu_forwarding;
 
     task automatic load_imem(input logic [31:0] prog []);
         for (int i = 0; i < prog.size(); i++)
-            u_imem.mem[i] = prog[i];
+            u_imem.write_word(i * 4, prog[i]);
         for (int i = prog.size(); i < 256; i++)
-            u_imem.mem[i] = `OPCODE_NOP;
+            u_imem.write_word(i * 4, `OPCODE_NOP);
     endtask
 
     task automatic apply_reset(input int n);

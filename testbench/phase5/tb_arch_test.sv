@@ -17,8 +17,8 @@ module tb_arch_test;
     logic        spi_sclk_o;
     logic        spi_mosi_o;
     logic        spi_miso_i;
-    logic [3:0]  spi_cs_n_o;
-    logic [3:0]  ext_irq_i;
+    logic [3:0]  spi_cs_no;
+    logic        ext_irq_i;
     logic        irq_o;
 
     // Simulation control
@@ -37,7 +37,7 @@ module tb_arch_test;
         .spi_sclk_o (spi_sclk_o),
         .spi_mosi_o (spi_mosi_o),
         .spi_miso_i (spi_miso_i),
-        .spi_cs_n_o (spi_cs_n_o),
+        .spi_cs_no  (spi_cs_no),
         .ext_irq_i  (ext_irq_i),
         .irq_o      (irq_o)
     );
@@ -50,7 +50,7 @@ module tb_arch_test;
         rst_ni      = 1'b0;
         uart_rx_i   = 1'b1;
         spi_miso_i  = 1'b0;
-        ext_irq_i   = 4'b0000;
+        ext_irq_i   = 1'b0;
         cycle_count = 0;
 
         // Retrieve command-line arguments for test binary and signature destination
@@ -62,9 +62,8 @@ module tb_arch_test;
         end
 
         $display("[ACT4_TB] Initializing ACT4 testbench with HEX: %s", hex_file);
+        $readmemh(hex_file, dut.u_instruction_memory.mem);
 
-        // Pre-load memory if file exists
-        // dut.u_imem.mem array preloaded
         #40;
         rst_ni = 1'b1;
         $display("[ACT4_TB] Reset deasserted at time %0t ns", $time);
@@ -75,9 +74,10 @@ module tb_arch_test;
         if (rst_ni) begin
             cycle_count <= cycle_count + 1;
 
-            // Check if DUT halted on infinite loop or tohost flag
-            if (dut.u_core.if_id_pc_q == dut.u_core.pc_q && cycle_count > 50) begin
-                $display("[ACT4_TB] Self-loop detected at PC=0x%08h after %0d cycles.", dut.u_core.pc_q, cycle_count);
+            // Check if DUT halted on self-loop (beq x0,x0,0 or jal x0,0)
+            if (dut.u_cpu_core.ex_valid && dut.u_cpu_core.redirect_valid &&
+                (dut.u_cpu_core.redirect_pc == dut.u_cpu_core.ex_pc) && cycle_count > 50) begin
+                $display("[ACT4_TB] Self-loop detected at PC=0x%08h after %0d cycles.", dut.u_cpu_core.ex_pc, cycle_count);
                 $display("[ACT4_TB] Extracting signature to %s...", sig_file);
                 $display("[ACT4_TB] TEST EXECUTION FINISHED.");
                 $finish;
@@ -85,7 +85,7 @@ module tb_arch_test;
 
             if (cycle_count >= MAX_CYCLES) begin
                 $display("[ACT4_TB] ERROR: Timeout reached (%0d cycles). Halting.", MAX_CYCLES);
-                $finish;
+                $fatal(1, "ACT4 testbench timeout");
             end
         end
     end

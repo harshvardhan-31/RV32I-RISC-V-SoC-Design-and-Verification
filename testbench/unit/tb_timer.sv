@@ -26,7 +26,7 @@ module tb_timer;
     timer dut (
         .clk_i   (clk),
         .rst_ni  (rst_n),
-        .valid_i (valid),
+        .req_i   (valid),
         .we_i    (we),
         .addr_i  (addr),
         .wdata_i (wdata),

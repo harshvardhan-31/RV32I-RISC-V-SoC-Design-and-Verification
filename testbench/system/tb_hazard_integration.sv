@@ -154,10 +154,10 @@ module tb_hazard_integration;
     task automatic load_imem(input logic [31:0] prog []);
         int i;
         for (i = 0; i < prog.size(); i++) begin
-            u_imem.mem[i] = prog[i];
+            u_imem.write_word(i * 4, prog[i]);
         end
         for (i = prog.size(); i < 256; i++) begin
-            u_imem.mem[i] = `OPCODE_NOP;
+            u_imem.write_word(i * 4, `OPCODE_NOP);
         end
     endtask
 

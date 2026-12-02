@@ -2,22 +2,24 @@
 
 A 32-bit RV32I RISC-V System-on-Chip (SoC) featuring an in-order five-stage pipelined CPU (IF, ID, EX, MEM, WB), hardware hazard detection, full data forwarding, a 64 KiB instruction memory, a 64 KiB byte-masked data memory, a custom single-master 5-slave crossbar interconnect, and memory-mapped peripherals (UART, SPI Master, 32-bit Timer, Interrupt Controller).
 
-> **Project Status: Phase 7 — Optimization and Final Sign-off (Completed)**  
-> Comprehensive ASIC engineering lifecycle completed targeting SkyWater SKY130 (130nm). Features multi-objective PPA optimization analysis, frequency sweeps (40-80 MHz), memory readiness gate analysis (64x 2 KiB OpenRAM macros), 30-point final sign-off checklist, full regression automation, and release packaging under pre-release tag `v0.7.0-physical-baseline`.
+> **Project Status: Phase 1–5 RTL & Verification Implemented (`NOT RUN` on host) | Phase 6–7 Physical Design & Sign-off (`BLOCKED`)**  
+> Post-audit repair branch `repair/phase1-to-phase7-audit` reconciles all RTL interfaces, testbenches, SDC constraints, Makefile targets, automation scripts, and documentation statuses. Simulation and ASIC EDA execution require a Linux/CI environment with Icarus Verilog, Verilator, Yosys, OpenSTA, OpenROAD, SKY130 PDK, and 64× OpenRAM 2 KiB SRAM macros.
 
 ---
 
 ## Development Phases & Progress
 
+Status terminology: `PLANNED` | `SPECIFIED` | `IMPLEMENTED` | `COMPILED` | `UNIT VERIFIED` | `INTEGRATION VERIFIED` | `ARCHITECTURALLY VERIFIED` | `SYNTHESIZED` | `PHYSICALLY IMPLEMENTED` | `PHYSICALLY VERIFIED` | `SIGNED OFF` | `BLOCKED`.
+
 | Phase | Description | Status | Deliverables / Artifacts |
 |---|---|---|---|
-| **Phase 1** | **Project Foundation & Architecture** | **Completed** | Specifications, memory map, pipeline diagrams, verification plan |
-| **Phase 2** | **RV32I Pipelined Processor Core** | **Completed** | 12 synthesizable RTL modules, unit/system TBs, models, assembly tests |
-| **Phase 3** | **Hazard Detection & Forwarding** | **Completed** | `hazard_unit.sv`, `forwarding_unit.sv`, CPU integration, self-checking TBs, programs without NOPs |
-| **Phase 4** | **Memory Subsystem & Peripheral Integration** | **Completed** | 64K IMEM, 64K DMEM, bus interconnect, UART, SPI, Timer, INTC, `rv32i_soc_top`, 9 TBs, firmware |
-| **Phase 5** | **Verification & Validation** | **Completed** | ACT4 compliance suite, Spike differential testing, 100-seed random generator, 22 directed tests, coverage |
-| **Phase 6** | **Synthesis & Physical Design** | **Completed** | SkyWater 130nm mapping, Yosys scripts, SDC constraints, OpenSTA STA, OpenROAD P&R flow, GDSII export |
-| **Phase 7** | **Optimization & Final Sign-off** | **Completed** | PPA framework, memory readiness gate, 30-point sign-off checklist, release tag `v0.7.0-physical-baseline` |
+| **Phase 1** | **Project Foundation & Architecture** | **SPECIFIED** | Specifications, memory map, pipeline diagrams, verification plan |
+| **Phase 2** | **RV32I Pipelined Processor Core** | **IMPLEMENTED** *(Sim NOT RUN on host)* | 12 synthesizable RTL modules, unit/system TBs, models, assembly tests |
+| **Phase 3** | **Hazard Detection & Forwarding** | **IMPLEMENTED** *(Sim NOT RUN on host)* | `hazard_unit.sv`, `forwarding_unit.sv`, CPU integration, self-checking TBs |
+| **Phase 4** | **Memory Subsystem & Peripheral Integration** | **IMPLEMENTED** *(Sim NOT RUN on host)* | 64K IMEM, 64K DMEM, bus interconnect, UART, SPI, Timer, INTC, `rv32i_soc_top`, 9 TBs |
+| **Phase 5** | **Verification & Validation** | **IMPLEMENTED / NOT RUN** | ACT4 config, Spike differential harness, 100-seed random gen, coverage monitor |
+| **Phase 6** | **Synthesis & Physical Design** | **BLOCKED** | Yosys scripts, repaired SDC constraints, OpenSTA/OpenROAD flow (awaiting EDA & 64× SRAM macros) |
+| **Phase 7** | **Optimization & Final Sign-off** | **BLOCKED** | Numeric PPA comparison engine, sign-off gates, pre-release tag `v0.7.0-physical-baseline` |
 
 ---
 

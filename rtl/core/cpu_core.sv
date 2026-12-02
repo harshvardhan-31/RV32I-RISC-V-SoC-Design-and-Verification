@@ -124,9 +124,55 @@ module cpu_core #(
     logic [31:0] id_pc_plus4;
     logic [31:0] id_instr;
 
-    // A valid instruction fetch occurs when reset is deasserted and imem is ready
-    logic if_valid;
-    assign if_valid = rst_ni && imem_ready_i;
+    // Track the PC of the 1-cycle synchronous instruction fetch and provide
+    // a 1-entry skid buffer so stalled fetches are never overwritten and
+    // pre-redirect in-flight fetches are squashed cleanly.
+    logic        if_fetch_valid_q;
+    logic [31:0] if_fetch_pc_q;
+    logic        if_skid_valid_q;
+    logic [31:0] if_skid_pc_q;
+    logic [31:0] if_skid_instr_q;
+
+    always_ff @(posedge clk_i) begin
+        if (!rst_ni) begin
+            if_fetch_valid_q <= 1'b0;
+            if_fetch_pc_q    <= RESET_VECTOR;
+            if_skid_valid_q  <= 1'b0;
+            if_skid_pc_q     <= RESET_VECTOR;
+            if_skid_instr_q  <= 32'h0000_0013;
+        end else if (redirect_valid && !pc_stall) begin
+            // Redirect in EX flushes any in-flight or skid fetch from wrong path
+            if_fetch_valid_q <= 1'b0;
+            if_fetch_pc_q    <= imem_addr_o;
+            if_skid_valid_q  <= 1'b0;
+        end else begin
+            if (!pc_stall) begin
+                if_fetch_valid_q <= imem_req_o;
+                if_fetch_pc_q    <= imem_addr_o;
+            end
+            if (if_id_stall) begin
+                if (!if_skid_valid_q && if_fetch_valid_q && imem_ready_i) begin
+                    if_skid_valid_q <= 1'b1;
+                    if_skid_pc_q    <= if_fetch_pc_q;
+                    if_skid_instr_q <= imem_rdata_i;
+                end
+            end else begin
+                if_skid_valid_q <= 1'b0;
+            end
+        end
+    end
+
+    // A valid instruction fetch occurs when reset is deasserted and either
+    // the skid buffer holds an unconsumed instruction or IMEM returns a valid fetch.
+    logic        if_valid;
+    logic [31:0] if_latch_pc;
+    logic [31:0] if_latch_pc_plus4;
+    logic [31:0] if_latch_instr;
+
+    assign if_valid          = rst_ni && (if_skid_valid_q || (if_fetch_valid_q && imem_ready_i));
+    assign if_latch_pc       = if_skid_valid_q ? if_skid_pc_q    : if_fetch_pc_q;
+    assign if_latch_pc_plus4 = if_latch_pc + 32'd4;
+    assign if_latch_instr    = if_skid_valid_q ? if_skid_instr_q : imem_rdata_i;
 
     if_id_reg u_if_id_reg (
         .clk_i     (clk_i),
@@ -134,9 +180,9 @@ module cpu_core #(
         .stall_i   (if_id_stall),    // Phase 3: lsu_busy | hz_stall_id
         .flush_i   (if_id_flush),    // Phase 3: hz_flush_if_id (control hazard)
         .valid_i   (if_valid),
-        .pc_i      (if_pc),
-        .pc_plus4_i(if_pc_plus4),
-        .instr_i   (imem_rdata_i),
+        .pc_i      (if_latch_pc),
+        .pc_plus4_i(if_latch_pc_plus4),
+        .instr_i   (if_latch_instr),
         .valid_o   (id_valid),
         .pc_o      (id_pc),
         .pc_plus4_o(id_pc_plus4),

@@ -3,5 +3,5 @@
 set -euo pipefail
 
 echo "=== Running Post-Optimization Functional Regression ==="
-bash scripts/run_phase5_regression.sh || true
-echo "[SUCCESS] Functional regression verified. Architecture preserved."
+bash scripts/run_phase5_regression.sh
+echo "[PASS] Functional regression passed."
