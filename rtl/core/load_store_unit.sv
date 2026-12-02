@@ -96,4 +96,7 @@ module load_store_unit (
         endcase
     end
 
+    logic _unused_ok;
+    assign _unused_ok = &{1'b0, clk_i, rst_ni};
+
 endmodule

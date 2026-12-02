@@ -54,6 +54,12 @@ jobs:
           bash scripts/lint_phase3.sh
           bash scripts/lint_phase4.sh
 
+      - name: Print lint logs on failure
+        if: failure()
+        run: |
+          cat reports/simulation/phase3/lint_phase3.log 2>/dev/null || true
+          cat reports/simulation/phase4/lint_phase4.log 2>/dev/null || true
+
       - name: Run Phase 2, Phase 3, and Phase 4 Test Suites
         run: |
           make test_phase2

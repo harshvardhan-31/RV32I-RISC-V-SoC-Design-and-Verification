@@ -217,4 +217,7 @@ module control_unit (
         end
     end
 
+    logic _unused_ok;
+    assign _unused_ok = &{1'b0, funct7_i[6], funct7_i[4:0]};
+
 endmodule

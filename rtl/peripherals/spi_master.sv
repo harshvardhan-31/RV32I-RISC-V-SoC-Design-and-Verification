@@ -312,4 +312,7 @@ module spi_master (
 
     assign irq_o = ctrl_irq_en_q && rx_valid_q;
 
+    logic _unused_ok;
+    assign _unused_ok = &{1'b0, addr_i[31:12], wdata_i[31:16], be_i[3:2]};
+
 endmodule

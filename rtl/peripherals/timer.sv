@@ -145,4 +145,7 @@ module timer (
         end
     end
 
+    logic _unused_ok;
+    assign _unused_ok = &{1'b0, addr_i[31:12]};
+
 endmodule
