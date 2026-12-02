@@ -111,19 +111,20 @@ module tb_rv32i_soc_top;
 
         // Verification 1: Verify CPU wrote 0x42 into Data Memory at 0x1000_0000
         test_count++;
-        if (dut.u_data_memory.mem[0] == 32'h0000_0042) begin
+        if ({dut.u_data_memory.mem_b3[0], dut.u_data_memory.mem_b2[0], dut.u_data_memory.mem_b1[0], dut.u_data_memory.mem_b0[0]} == 32'h0000_0042) begin
             $display("[PASS] CPU store executed: Data Memory[0] = 0x00000042");
         end else begin
-            $display("[FAIL] CPU store failed: Data Memory[0] = 0x%08h", dut.u_data_memory.mem[0]);
+            $display("[FAIL] CPU store failed: Data Memory[0] = 0x%08h",
+                     {dut.u_data_memory.mem_b3[0], dut.u_data_memory.mem_b2[0], dut.u_data_memory.mem_b1[0], dut.u_data_memory.mem_b0[0]});
             error_count++;
         end
 
         // Verification 2: Verify CPU loaded 0x42 into register x3
         test_count++;
-        if (dut.u_cpu_core.u_register_file.rf[3] == 32'h0000_0042) begin
+        if (dut.u_cpu_core.u_register_file.regs[3] == 32'h0000_0042) begin
             $display("[PASS] CPU load executed: Register x3 = 0x00000042");
         end else begin
-            $display("[FAIL] CPU load failed: Register x3 = 0x%08h", dut.u_cpu_core.u_register_file.rf[3]);
+            $display("[FAIL] CPU load failed: Register x3 = 0x%08h", dut.u_cpu_core.u_register_file.regs[3]);
             error_count++;
         end
 
@@ -150,8 +151,10 @@ module tb_rv32i_soc_top;
         end
 
         // Verification 5: Verify 2-stage synchronizer on ext_irq_i
-        ext_irq <= 1'b1;
+        @(negedge clk);
+        ext_irq = 1'b1;
         @(posedge clk); // Stage 1
+        #1;
         test_count++;
         if (dut.ext_irq_sync == 1'b0) begin
             $display("[PASS] External input correctly delayed by synchronizer on cycle 1");
@@ -161,6 +164,7 @@ module tb_rv32i_soc_top;
         end
 
         @(posedge clk); // Stage 2
+        #1;
         test_count++;
         if (dut.ext_irq_sync == 1'b1) begin
             $display("[PASS] External input successfully propagated through 2-stage synchronizer on cycle 2");
@@ -168,7 +172,8 @@ module tb_rv32i_soc_top;
             $display("[FAIL] Synchronizer failed to propagate signal on cycle 2");
             error_count++;
         end
-        ext_irq <= 1'b0;
+        @(negedge clk);
+        ext_irq = 1'b0;
 
         // Summary
         $display("-----------------------------------------------------------------");
