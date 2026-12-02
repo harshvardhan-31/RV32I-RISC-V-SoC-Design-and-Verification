@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 check_documentation_links.py
-Checks Markdown links, local Windows absolute paths, and stale register/IRQ claims.
+Checks Markdown relative links and local Windows absolute paths across all documentation.
 """
 
 import os
@@ -9,7 +9,6 @@ import re
 import sys
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-
 IGNORE_DIRS = {".git", "build", "sim_out"}
 
 
@@ -23,19 +22,16 @@ def iter_markdown_files():
 
 def main():
     issues = []
+    checked = 0
     for path in iter_markdown_files():
         rel = os.path.relpath(path, REPO_ROOT)
-        # Historical phase audit reports document old errors intentionally
-        if rel.startswith(os.path.join("reports", "audit")):
-            continue
+        checked += 1
         with open(path, "r", encoding="utf-8", errors="replace") as f:
             content = f.read()
 
-        # Check Windows absolute paths
         if re.search(r"[A-Za-z]:\\\\Users\\\\", content):
             issues.append(f"{rel}: contains local Windows absolute path")
 
-        # Check markdown relative file links
         for m in re.finditer(r"\[[^\]]+\]\(([^)]+)\)", content):
             target = m.group(1).split("#")[0].strip()
             if not target or target.startswith(("http://", "https://", "mailto:", "file://")):
@@ -46,9 +42,9 @@ def main():
 
     if issues:
         for i in issues:
-            print(f"[WARN] {i}")
+            print(f"[FAIL] {i}")
         sys.exit(1)
-    print("[PASS] All documentation links and path hygiene checks passed.")
+    print(f"[PASS] All documentation links and path hygiene checks passed across {checked} Markdown files.")
     sys.exit(0)
 
 

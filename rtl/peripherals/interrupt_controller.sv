@@ -148,4 +148,7 @@ module interrupt_controller (
         end
     end
 
+    logic _unused_ok;
+    assign _unused_ok = &{1'b0, addr_i[31:12], wdata_i[31:4], be_i[3:1]};
+
 endmodule

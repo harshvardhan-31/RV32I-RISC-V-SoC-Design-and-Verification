@@ -204,9 +204,9 @@ module tb_hazard_integration;
         prog = new[8];
         prog[0] = `ADDI(1, 0, 5);
         prog[1] = `ADDI(2, 0, 3);
-        prog[2] = `ADD (3, 1, 2);
-        prog[3] = `SUB (4, 3, 1);
-        prog[4] = `AND (5, 3, 4);
+        prog[2] = `ADD(3, 1, 2);
+        prog[3] = `SUB(4, 3, 1);
+        prog[4] = `AND(5, 3, 4);
         prog[5] = `OPCODE_NOP;
         prog[6] = `OPCODE_NOP;
         prog[7] = `OPCODE_NOP;
@@ -237,11 +237,11 @@ module tb_hazard_integration;
         //   ADD  x4, x3, x2    # x4 = 84 (isolated load-use dependency!)
         // ================================================================
         prog = new[8];
-        prog[0] = `LUI  (1, 20'h10000);
-        prog[1] = `ADDI (2, 0, 42);
-        prog[2] = `SW   (2, 1, 12'h0);
-        prog[3] = `LW   (3, 1, 12'h0);
-        prog[4] = `ADD  (4, 3, 2);
+        prog[0] = `LUI(1, 20'h10000);
+        prog[1] = `ADDI(2, 0, 42);
+        prog[2] = `SW(2, 1, 12'h0);
+        prog[3] = `LW(3, 1, 12'h0);
+        prog[4] = `ADD(4, 3, 2);
         prog[5] = `OPCODE_NOP;
         prog[6] = `OPCODE_NOP;
         prog[7] = `OPCODE_NOP;
@@ -277,11 +277,11 @@ module tb_hazard_integration;
         // SEQ-C: Store data forwarding
         // ================================================================
         prog = new[8];
-        prog[0] = `ADDI (1, 0, 7);
-        prog[1] = `ADD  (2, 1, 1);
-        prog[2] = `LUI  (3, 20'h10000);
-        prog[3] = `SW   (2, 3, 12'h4);
-        prog[4] = `LW   (4, 3, 12'h4);
+        prog[0] = `ADDI(1, 0, 7);
+        prog[1] = `ADD(2, 1, 1);
+        prog[2] = `LUI(3, 20'h10000);
+        prog[3] = `SW(2, 3, 12'h4);
+        prog[4] = `LW(4, 3, 12'h4);
         prog[5] = `OPCODE_NOP;
         prog[6] = `OPCODE_NOP;
         prog[7] = `OPCODE_NOP;
@@ -299,10 +299,10 @@ module tb_hazard_integration;
         // SEQ-D: Triple-dependency chain
         // ================================================================
         prog = new[8];
-        prog[0] = `ADDI (1, 0, 1);
-        prog[1] = `ADD  (2, 1, 1);
-        prog[2] = `ADD  (3, 2, 1);
-        prog[3] = `ADD  (4, 3, 2);
+        prog[0] = `ADDI(1, 0, 1);
+        prog[1] = `ADD(2, 1, 1);
+        prog[2] = `ADD(3, 2, 1);
+        prog[3] = `ADD(4, 3, 2);
         prog[4] = `OPCODE_NOP;
         prog[5] = `OPCODE_NOP;
         prog[6] = `OPCODE_NOP;
@@ -328,11 +328,11 @@ module tb_hazard_integration;
         u_dmem.wait_cycles_cfg = 2; // 2 additional wait cycles per transaction
 
         prog = new[8];
-        prog[0] = `LUI  (1, 20'h10000);
-        prog[1] = `ADDI (2, 0, 123);
-        prog[2] = `SW   (2, 1, 12'h8);    // SW with 2 wait cycles
-        prog[3] = `LW   (3, 1, 12'h8);    // LW with 2 wait cycles
-        prog[4] = `ADDI (4, 3, 1);        // ADDI depends on loaded value
+        prog[0] = `LUI(1, 20'h10000);
+        prog[1] = `ADDI(2, 0, 123);
+        prog[2] = `SW(2, 1, 12'h8);    // SW with 2 wait cycles
+        prog[3] = `LW(3, 1, 12'h8);    // LW with 2 wait cycles
+        prog[4] = `ADDI(4, 3, 1);        // ADDI depends on loaded value
         prog[5] = `OPCODE_NOP;
         prog[6] = `OPCODE_NOP;
         prog[7] = `OPCODE_NOP;
@@ -364,11 +364,11 @@ module tb_hazard_integration;
         u_dmem.wait_cycles_cfg = 2; // Keep 2 wait cycles active
 
         prog = new[10];
-        prog[0] = `LUI (1, 20'h10000);        // PC = 0
+        prog[0] = `LUI(1, 20'h10000);        // PC = 0
         prog[1] = `ADDI(2, 0, 77);            // PC = 4
-        prog[2] = `SW  (2, 1, 12'h0);         // PC = 8: Store 77
-        prog[3] = `LW  (6, 1, 12'h0);         // PC = 12: Load 77 (outstanding in MEM)
-        prog[4] = `BEQ (0, 0, 21'sd16);       // PC = 16: Branch to 16+16=32 (in EX while LW in MEM)
+        prog[2] = `SW(2, 1, 12'h0);         // PC = 8: Store 77
+        prog[3] = `LW(6, 1, 12'h0);         // PC = 12: Load 77 (outstanding in MEM)
+        prog[4] = `BEQ(0, 0, 21'sd16);       // PC = 16: Branch to 16+16=32 (in EX while LW in MEM)
         prog[5] = `ADDI(7, 0, 12'hBAD);       // PC = 20: Flushed wrong-path
         prog[6] = `ADDI(7, 0, 12'hBAD);       // PC = 24: Flushed wrong-path
         prog[7] = `OPCODE_NOP;                // PC = 28

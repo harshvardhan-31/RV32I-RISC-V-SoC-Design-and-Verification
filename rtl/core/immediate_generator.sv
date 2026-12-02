@@ -53,4 +53,7 @@ module immediate_generator (
         endcase
     end
 
+    logic _unused_ok;
+    assign _unused_ok = &{1'b0, instr_i[6:0]};
+
 endmodule

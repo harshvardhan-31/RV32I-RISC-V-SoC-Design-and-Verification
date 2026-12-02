@@ -2,7 +2,7 @@ name: RV32I RISC-V SoC RTL Regression & Static Audit
 
 on:
   push:
-    branches: [ main, feat/*, repair/* ]
+    branches: [ main, feat/*, repair/*, fix/* ]
   pull_request:
     branches: [ main ]
 
@@ -12,12 +12,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
-          python-version: '3.11'
+          python-version: '3.12'
+
+      # The interface checker uses Icarus as the authoritative parser/elaborator.
+      # Do not rely on regex-based named-port parsing for SystemVerilog.
+      - name: Install Icarus Verilog for top-level elaboration
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog
+          iverilog -V
 
       - name: Run Python static repository audit
         run: python3 scripts/audit_repository.py
@@ -28,13 +36,20 @@ jobs:
           bash scripts/check_script_error_handling.sh
           make -n test_all
 
+      - name: Upload static audit log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-audit-log
+          path: reports/audit/static_audit.log
+
   rtl-simulation:
     name: Icarus Verilog & Verilator Lint (Phases 2-4)
     runs-on: ubuntu-latest
     needs: static-audit
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Install Icarus Verilog and Verilator
         run: |
@@ -46,6 +61,13 @@ jobs:
           bash scripts/lint_phase2.sh
           bash scripts/lint_phase3.sh
           bash scripts/lint_phase4.sh
+
+      - name: Print lint logs on failure
+        if: failure()
+        run: |
+          cat reports/simulation/phase2/lint_phase2.log 2>/dev/null || true
+          cat reports/simulation/phase3/lint_phase3.log 2>/dev/null || true
+          cat reports/simulation/phase4/lint_phase4.log 2>/dev/null || true
 
       - name: Run Phase 2, Phase 3, and Phase 4 Test Suites
         run: |
@@ -67,7 +89,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch'
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Check optional RISC-V GCC / Spike / ACT4 / Coverage
         run: |

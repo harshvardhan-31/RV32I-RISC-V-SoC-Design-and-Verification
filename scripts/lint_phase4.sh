@@ -29,7 +29,7 @@ if ! command -v verilator >/dev/null 2>&1; then
     log "Status: Lint execution marked as 'Not run (toolchain unavailable in container)'."
     log "To run locally: Install Verilator >= 4.0 and run: bash scripts/lint_phase4.sh"
     log "======================================================================"
-    exit 0
+    exit 2
 fi
 
 log "======================================================================"

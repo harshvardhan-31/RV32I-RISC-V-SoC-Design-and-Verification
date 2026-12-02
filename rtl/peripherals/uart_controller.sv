@@ -148,8 +148,8 @@ module uart_controller (
                             uart_tx_o <= 1'b1; // Stop bit
                             tx_state  <= TX_STOP;
                         end else begin
-                            tx_bit_idx   <= tx_bit_idx + 1'b1;
-                            uart_tx_o    <= tx_shift_reg[tx_bit_idx + 1'b1];
+                            tx_bit_idx   <= tx_bit_idx + 3'd1;
+                            uart_tx_o    <= tx_shift_reg[tx_bit_idx + 3'd1];
                         end
                     end else begin
                         tx_baud_cnt <= tx_baud_cnt - 1'b1;
@@ -378,5 +378,8 @@ module uart_controller (
 
     // Interrupt Generation
     assign irq_o = (ctrl_tx_irq_en_q && !tx_busy) || (ctrl_rx_irq_en_q && rx_valid_q);
+
+    logic _unused_ok;
+    assign _unused_ok = &{1'b0, addr_i[31:12], wdata_i[31:16], be_i[3:2]};
 
 endmodule
