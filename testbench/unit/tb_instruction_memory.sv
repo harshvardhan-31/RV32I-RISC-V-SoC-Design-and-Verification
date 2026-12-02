@@ -38,6 +38,7 @@ module tb_instruction_memory;
     int error_count = 0;
 
     task check(input logic exp_ready, input logic exp_error, input logic [31:0] exp_rdata, input string test_name);
+        #1;
         test_count++;
         if (ready !== exp_ready || error !== exp_error || (exp_ready && !exp_error && rdata !== exp_rdata)) begin
             $display("[FAIL] %s: got ready=%b, error=%b, rdata=0x%08h; expected ready=%b, error=%b, rdata=0x%08h",

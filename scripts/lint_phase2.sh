@@ -21,10 +21,15 @@ if ! command -v verilator &> /dev/null; then
     exit 1
 fi
 
-echo "======================================================================"
-echo " Running Verilator Lint on Phase 2 CPU Core RTL"
-echo " Verilator: $(verilator --version)"
-echo "======================================================================"
+REPORT_DIR="$REPO_ROOT/reports/simulation/phase2"
+mkdir -p "$REPORT_DIR"
+LOG="$REPORT_DIR/lint_phase2.log"
+: > "$LOG"
+
+echo "======================================================================" | tee -a "$LOG"
+echo " Running Verilator Lint on Phase 2 CPU Core RTL" | tee -a "$LOG"
+echo " Verilator: $(verilator --version)" | tee -a "$LOG"
+echo "======================================================================" | tee -a "$LOG"
 
 verilator --lint-only -Wall \
     -I"$REPO_ROOT/rtl/core" \
@@ -42,6 +47,6 @@ verilator --lint-only -Wall \
     "$REPO_ROOT/rtl/core/mem_wb_reg.sv" \
     "$REPO_ROOT/rtl/core/hazard_unit.sv" \
     "$REPO_ROOT/rtl/core/forwarding_unit.sv" \
-    "$REPO_ROOT/rtl/core/cpu_core.sv"
+    "$REPO_ROOT/rtl/core/cpu_core.sv" 2>&1 | tee -a "$LOG"
 
-echo "[PASS] Phase 2 RTL passed Verilator lint checks cleanly."
+echo "[PASS] Phase 2 RTL passed Verilator lint checks cleanly." | tee -a "$LOG"

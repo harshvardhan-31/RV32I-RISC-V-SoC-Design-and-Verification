@@ -3,6 +3,7 @@
 # ============================================================================
 
 SHELL := /bin/bash
+.SHELLFLAGS := -eu -o pipefail -c
 IVERILOG ?= iverilog
 VVP ?= vvp
 VERILATOR ?= verilator
