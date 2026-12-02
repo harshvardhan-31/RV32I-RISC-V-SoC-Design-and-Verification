@@ -54,7 +54,7 @@ module rv32i_soc_top #(
     logic spi_miso_sync_stage1, spi_miso_sync_stage2;
     logic ext_irq_sync_stage1, ext_irq_sync_stage2;
 
-    always_ff @(posedge clk_i or negedge rst_ni) begin
+    always_ff @(posedge clk_i) begin
         if (!rst_ni) begin
             uart_rx_sync_stage1  <= 1'b1; // UART idle state is high
             uart_rx_sync_stage2  <= 1'b1;
@@ -102,27 +102,27 @@ module rv32i_soc_top #(
     // 4. Bus Interconnect Slave Interfaces (0 through 4)
     // =========================================================================
     // Slave 0: Data Memory (0x1000_0000 - 0x1000_FFFF)
-    logic        s0_valid, s0_we, s0_ready, s0_error;
+    logic        s0_req, s0_we, s0_ready, s0_error;
     logic [31:0] s0_addr, s0_wdata, s0_rdata;
     logic [3:0]  s0_be;
 
     // Slave 1: UART Controller (0x2000_0000 - 0x2000_0FFF)
-    logic        s1_valid, s1_we, s1_ready, s1_error;
+    logic        s1_req, s1_we, s1_ready, s1_error;
     logic [31:0] s1_addr, s1_wdata, s1_rdata;
     logic [3:0]  s1_be;
 
     // Slave 2: SPI Master (0x2000_1000 - 0x2000_1FFF)
-    logic        s2_valid, s2_we, s2_ready, s2_error;
+    logic        s2_req, s2_we, s2_ready, s2_error;
     logic [31:0] s2_addr, s2_wdata, s2_rdata;
     logic [3:0]  s2_be;
 
     // Slave 3: Timer (0x2000_2000 - 0x2000_2FFF)
-    logic        s3_valid, s3_we, s3_ready, s3_error;
+    logic        s3_req, s3_we, s3_ready, s3_error;
     logic [31:0] s3_addr, s3_wdata, s3_rdata;
     logic [3:0]  s3_be;
 
     // Slave 4: Interrupt Controller (0x2000_3000 - 0x2000_3FFF)
-    logic        s4_valid, s4_we, s4_ready, s4_error;
+    logic        s4_req, s4_we, s4_ready, s4_error;
     logic [31:0] s4_addr, s4_wdata, s4_rdata;
     logic [3:0]  s4_be;
 
@@ -164,8 +164,8 @@ module rv32i_soc_top #(
     // 7. Instruction Memory Instance (Dedicated Fetch Port)
     // =========================================================================
     instruction_memory #(
-        .SIZE_BYTES (IMEM_SIZE_BYTES),
-        .INIT_FILE  (IMEM_INIT_FILE)
+        .MEM_SIZE_BYTES (IMEM_SIZE_BYTES),
+        .INIT_FILE      (IMEM_INIT_FILE)
     ) u_instruction_memory (
         .clk_i   (clk_i),
         .rst_ni  (rst_ni),
@@ -184,7 +184,7 @@ module rv32i_soc_top #(
         .rst_ni     (rst_ni),
 
         // Master Port (from CPU LSU)
-        .m_valid_i  (dmem_req),
+        .m_req_i    (dmem_req),
         .m_we_i     (dmem_we),
         .m_addr_i   (dmem_addr),
         .m_wdata_i  (dmem_wdata),
@@ -194,7 +194,7 @@ module rv32i_soc_top #(
         .m_error_o  (dmem_error),
 
         // Slave 0: Data Memory
-        .s0_valid_o (s0_valid),
+        .s0_req_o   (s0_req),
         .s0_we_o    (s0_we),
         .s0_addr_o  (s0_addr),
         .s0_wdata_o (s0_wdata),
@@ -204,7 +204,7 @@ module rv32i_soc_top #(
         .s0_error_i (s0_error),
 
         // Slave 1: UART Controller
-        .s1_valid_o (s1_valid),
+        .s1_req_o   (s1_req),
         .s1_we_o    (s1_we),
         .s1_addr_o  (s1_addr),
         .s1_wdata_o (s1_wdata),
@@ -214,7 +214,7 @@ module rv32i_soc_top #(
         .s1_error_i (s1_error),
 
         // Slave 2: SPI Master
-        .s2_valid_o (s2_valid),
+        .s2_req_o   (s2_req),
         .s2_we_o    (s2_we),
         .s2_addr_o  (s2_addr),
         .s2_wdata_o (s2_wdata),
@@ -224,7 +224,7 @@ module rv32i_soc_top #(
         .s2_error_i (s2_error),
 
         // Slave 3: Timer
-        .s3_valid_o (s3_valid),
+        .s3_req_o   (s3_req),
         .s3_we_o    (s3_we),
         .s3_addr_o  (s3_addr),
         .s3_wdata_o (s3_wdata),
@@ -234,7 +234,7 @@ module rv32i_soc_top #(
         .s3_error_i (s3_error),
 
         // Slave 4: Interrupt Controller
-        .s4_valid_o (s4_valid),
+        .s4_req_o   (s4_req),
         .s4_we_o    (s4_we),
         .s4_addr_o  (s4_addr),
         .s4_wdata_o (s4_wdata),
@@ -248,12 +248,12 @@ module rv32i_soc_top #(
     // 9. Data Memory Instance (Slave 0)
     // =========================================================================
     data_memory #(
-        .SIZE_BYTES (DMEM_SIZE_BYTES),
-        .INIT_FILE  (DMEM_INIT_FILE)
+        .MEM_SIZE_BYTES (DMEM_SIZE_BYTES),
+        .INIT_FILE      (DMEM_INIT_FILE)
     ) u_data_memory (
         .clk_i   (clk_i),
         .rst_ni  (rst_ni),
-        .valid_i (s0_valid),
+        .req_i   (s0_req),
         .we_i    (s0_we),
         .addr_i  (s0_addr),
         .wdata_i (s0_wdata),
@@ -269,7 +269,7 @@ module rv32i_soc_top #(
     uart_controller u_uart_controller (
         .clk_i     (clk_i),
         .rst_ni    (rst_ni),
-        .valid_i   (s1_valid),
+        .req_i     (s1_req),
         .we_i      (s1_we),
         .addr_i    (s1_addr),
         .wdata_i   (s1_wdata),
@@ -288,7 +288,7 @@ module rv32i_soc_top #(
     spi_master u_spi_master (
         .clk_i      (clk_i),
         .rst_ni     (rst_ni),
-        .valid_i    (s2_valid),
+        .req_i      (s2_req),
         .we_i       (s2_we),
         .addr_i     (s2_addr),
         .wdata_i    (s2_wdata),
@@ -309,7 +309,7 @@ module rv32i_soc_top #(
     timer u_timer (
         .clk_i   (clk_i),
         .rst_ni  (rst_ni),
-        .valid_i (s3_valid),
+        .req_i   (s3_req),
         .we_i    (s3_we),
         .addr_i  (s3_addr),
         .wdata_i (s3_wdata),
@@ -326,7 +326,7 @@ module rv32i_soc_top #(
     interrupt_controller u_interrupt_controller (
         .clk_i       (clk_i),
         .rst_ni      (rst_ni),
-        .valid_i     (s4_valid),
+        .req_i       (s4_req),
         .we_i        (s4_we),
         .addr_i      (s4_addr),
         .wdata_i     (s4_wdata),

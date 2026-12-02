@@ -9,9 +9,8 @@
 //   Offset 0x0C: IRQ_STATUS (W1C, bit 0: compare match flag)
 //
 // Handshake:
-//   Single-cycle synchronous bus slave. When valid_i is asserted, ready_o
-//   is asserted on the same cycle (or registered with 1-cycle latency).
-//   For this peripheral, ready_o asserts 1 cycle after valid_i to adhere
+//   Single-cycle synchronous bus slave. When req_i is asserted, ready_o
+//   is asserted 1 cycle after req_i to adhere
 //   consistently to the SoC bus standard.
 // =============================================================================
 
@@ -22,7 +21,7 @@ module timer (
     input  logic        rst_ni,
 
     // Bus Slave Interface
-    input  logic        valid_i,
+    input  logic        req_i,
     input  logic        we_i,
     input  logic [31:0] addr_i,
     input  logic [31:0] wdata_i,
@@ -64,8 +63,8 @@ module timer (
     // Interrupt generation: active while status is 1 and interrupt is enabled
     assign irq_o = irq_status_reg & irq_en;
 
-    // Counter and Compare Match Logic
-    always_ff @(posedge clk_i or negedge rst_ni) begin
+    // Counter and Compare Match Logic (synchronous active-low reset)
+    always_ff @(posedge clk_i) begin
         if (!rst_ni) begin
             count_reg      <= 32'h0000_0000;
             compare_reg    <= 32'hFFFF_FFFF;
@@ -89,7 +88,7 @@ module timer (
             end
 
             // Bus Transaction Handling
-            if (valid_i && !ready_q) begin
+            if (req_i && !ready_q) begin
                 ready_q <= 1'b1;
                 // Check word alignment
                 if (addr_i[1:0] != 2'b00) begin

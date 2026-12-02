@@ -24,12 +24,12 @@ module tb_data_memory;
     always #5 clk = ~clk;
 
     data_memory #(
-        .SIZE_BYTES (4096),
-        .INIT_FILE  ("")
+        .MEM_SIZE_BYTES (4096),
+        .INIT_FILE      ("")
     ) dut (
         .clk_i   (clk),
         .rst_ni  (rst_n),
-        .valid_i (valid),
+        .req_i   (valid),
         .we_i    (we),
         .addr_i  (addr),
         .wdata_i (wdata),

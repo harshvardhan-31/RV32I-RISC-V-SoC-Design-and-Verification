@@ -31,12 +31,11 @@ log() { echo "$@" | tee -a "$LOG"; }
 # Toolchain check
 if ! command -v iverilog >/dev/null 2>&1 || ! command -v vvp >/dev/null 2>&1; then
     log "======================================================================"
-    log "NOTICE: Icarus Verilog (iverilog / vvp) not found in execution PATH."
-    log "Environment: Container / CI without pre-installed EDA tools."
-    log "Status: Test execution marked as 'Not run (toolchain unavailable in container)'."
+    log "[BLOCKED] Icarus Verilog (iverilog / vvp) not found in execution PATH."
+    log "Status: NOT RUN (toolchain unavailable in host environment)."
     log "To run locally: Install Icarus Verilog >= 11.0 and run: bash scripts/run_phase4_sim.sh"
     log "======================================================================"
-    exit 0
+    exit 2
 fi
 
 PASS=0; FAIL=0

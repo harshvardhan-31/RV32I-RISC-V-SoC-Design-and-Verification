@@ -22,7 +22,7 @@ module tb_instruction_memory;
     always #5 clk = ~clk;
 
     instruction_memory #(
-        .SIZE_BYTES (4096),
+        .MEM_SIZE_BYTES (4096),
         .INIT_FILE  ("")
     ) dut (
         .clk_i   (clk),

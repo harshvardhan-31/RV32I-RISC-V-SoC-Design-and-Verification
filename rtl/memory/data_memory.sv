@@ -70,7 +70,7 @@ module data_memory #(
             error_o <= 1'b0;
             rdata_o <= 32'h0000_0000;
         end else begin
-            if (req_i) begin
+            if (req_i && !ready_o) begin
                 ready_o <= 1'b1;
                 if (addr_in_range && !addr_misaligned) begin
                     error_o <= 1'b0;

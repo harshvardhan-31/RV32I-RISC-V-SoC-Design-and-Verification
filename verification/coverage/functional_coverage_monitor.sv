@@ -33,8 +33,8 @@ module functional_coverage_monitor (
     input logic        bus_ready_i,
     input logic        bus_err_i,
 
-    // Interrupt Snoop Ports
-    input logic [7:0]  irq_sources_i,
+    // Interrupt Snoop Ports (4 actual interrupt sources: UART, SPI, Timer, External)
+    input logic [3:0]  irq_sources_i,
     input logic        irq_top_o
 );
 

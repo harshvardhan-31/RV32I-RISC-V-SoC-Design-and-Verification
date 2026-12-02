@@ -108,8 +108,8 @@ module spi_master (
             spi_mosi_o   <= 1'b0;
             sclk_reg     <= 1'b0;
         end else begin
-            // Clear RX valid when RXDATA is read over bus
-            if (req_i && !we_i && (addr_i[11:0] == REG_RXDATA)) begin
+            // Clear RX valid when RXDATA is read over bus (once per transaction)
+            if (req_i && !ready_o && !we_i && (addr_i[11:0] == REG_RXDATA)) begin
                 rx_valid_q   <= 1'b0;
                 rx_overrun_q <= 1'b0;
             end
@@ -120,8 +120,8 @@ module spi_master (
                     spi_mosi_o <= 1'b0;
                     div_cnt    <= clk_div_q;
 
-                    // Trigger transmission on write to TXDATA when enabled
-                    if (req_i && we_i && (addr_i[11:0] == REG_TXDATA) && ctrl_en_q && be_i[0]) begin
+                    // Trigger transmission on write to TXDATA when enabled (once per transaction)
+                    if (req_i && !ready_o && we_i && (addr_i[11:0] == REG_TXDATA) && ctrl_en_q && be_i[0]) begin
                         tx_shift <= wdata_i[7:0];
                         bit_cnt  <= 4'd0;
                         state    <= SPI_LEADING;
@@ -207,7 +207,7 @@ module spi_master (
             error_o       <= 1'b0;
             rdata_o       <= 32'h0;
         end else begin
-            if (req_i) begin
+            if (req_i && !ready_o) begin
                 case (addr_i[11:0])
                     REG_TXDATA: begin
                         if (we_i) begin

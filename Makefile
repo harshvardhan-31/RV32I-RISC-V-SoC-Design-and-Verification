@@ -57,20 +57,28 @@ TB_MODELS := \
 	testbench/models/instruction_memory_model.sv \
 	testbench/models/data_memory_bus_model.sv
 
-.PHONY: all help test test_unit test_system test_phase3 test_phase4 \
-        test_hazard_unit test_forwarding_unit test_hazard_integration test_cpu_forwarding \
+.PHONY: all help test test_phase2 test_unit test_system test_phase3 test_phase4 \
+        test_unit_phase4 test_phase5 test_phase5_arch test_phase5_iss test_phase5_random coverage_phase5 \
+        test_all test_hazard_unit test_forwarding_unit test_hazard_integration test_cpu_forwarding \
         test_imem test_dmem test_bus test_uart test_spi test_timer test_intc \
-        test_soc_bus test_soc_top lint lint_phase3 lint_phase4 firmware clean dirs
+        test_soc_bus test_soc_top lint lint_phase3 lint_phase4 firmware audit clean dirs \
+        phase6_precheck synth_generic synth_sky130 sta_pre_route floorplan place cts route \
+        sta_post_route drc lvs phase6_all \
+        phase7_precheck phase7_baseline phase7_frequency phase7_area phase7_power \
+        phase7_ppa_compare phase7_regression phase7_signoff phase7_all
 
-all: dirs test test_phase3 test_phase4
+all: dirs test_phase2 test_phase3 test_phase4
 
 help:
 	@echo "Available targets:"
-	@echo "  make test               - Run all Phase 2 testbenches"
+	@echo "  make test_phase2        - Run all Phase 2 testbenches (alias: make test)"
 	@echo "  make test_phase3        - Run all Phase 3 unit & integration testbenches"
 	@echo "  make test_phase4        - Run all Phase 4 unit & system testbenches"
+	@echo "  make test_phase5        - Run Phase 5 verification suite"
+	@echo "  make test_all           - Run Phases 2-5 regression suites"
 	@echo "  make test_soc_top       - Run Phase 4 full SoC top testbench"
 	@echo "  make lint_phase4        - Run Verilator linting on Phase 4 RTL"
+	@echo "  make audit              - Run static repository & interface audit checks"
 	@echo "  make firmware           - Compile assembly programs into hex"
 	@echo "  make clean              - Remove simulation artifacts and build files"
 
@@ -114,6 +122,7 @@ test_system: dirs
 	$(VVP) $(BUILD_DIR_P2)/tb_cpu_core.vvp | tee $(REPORT_DIR_P2)/tb_cpu_core.log
 
 test: test_unit test_system
+test_phase2: test
 
 # Phase 3 Unit Tests
 test_hazard_unit: dirs
@@ -213,33 +222,36 @@ lint_phase4:
 firmware:
 	@bash scripts/build_firmware.sh
 
+audit:
+	@python3 scripts/audit_repository.py
+
 # Phase 6 Synthesis & Physical Design
 phase6_precheck:
 	@bash scripts/run_phase6_precheck.sh
 
 synth_generic:
-	@bash scripts/run_phase6_synthesis.sh
+	@bash scripts/run_phase6_synthesis.sh generic
 
 synth_sky130:
-	@bash scripts/run_phase6_synthesis.sh
+	@bash scripts/run_phase6_synthesis.sh sky130
 
 sta_pre_route:
-	@bash scripts/run_phase6_sta.sh
+	@bash scripts/run_phase6_sta.sh pre_route
 
 floorplan:
 	@bash scripts/run_phase6_floorplan.sh
 
 place:
-	@bash scripts/run_phase6_pnr.sh
+	@bash scripts/run_phase6_pnr.sh place
 
 cts:
-	@bash scripts/run_phase6_pnr.sh
+	@bash scripts/run_phase6_pnr.sh cts
 
 route:
-	@bash scripts/run_phase6_pnr.sh
+	@bash scripts/run_phase6_pnr.sh route
 
 sta_post_route:
-	@bash scripts/run_phase6_sta.sh
+	@bash scripts/run_phase6_sta.sh post_route
 
 drc:
 	@bash scripts/run_phase6_drc.sh

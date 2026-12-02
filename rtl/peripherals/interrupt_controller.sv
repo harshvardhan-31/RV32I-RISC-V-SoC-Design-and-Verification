@@ -24,7 +24,7 @@ module interrupt_controller (
     input  logic        rst_ni,
 
     // Bus Slave Interface
-    input  logic        valid_i,
+    input  logic        req_i,
     input  logic        we_i,
     input  logic [31:0] addr_i,
     input  logic [31:0] wdata_i,
@@ -69,19 +69,15 @@ module interrupt_controller (
     logic [3:0] raw_irq_sources;
     assign raw_irq_sources = {ext_irq_i, timer_irq_i, spi_irq_i, uart_irq_i};
 
-    // Edge / level detection registers for latching events
-    logic [3:0] raw_irq_prev;
-
     // Bus address offset
     logic [11:0] reg_offset;
     assign reg_offset = addr_i[11:0];
 
-    // Main Sequential Block
-    always_ff @(posedge clk_i or negedge rst_ni) begin
+    // Main Sequential Block (synchronous active-low reset)
+    always_ff @(posedge clk_i) begin
         if (!rst_ni) begin
             pending_reg  <= 4'b0000;
             enable_reg   <= 4'b0000;
-            raw_irq_prev <= 4'b0000;
             ready_q      <= 1'b0;
             rdata_q      <= 32'h0000_0000;
             error_q      <= 1'b0;
@@ -89,7 +85,6 @@ module interrupt_controller (
             // Default response registers
             ready_q <= 1'b0;
             error_q <= 1'b0;
-            raw_irq_prev <= raw_irq_sources;
 
             // 1. Latch incoming interrupt events into sticky pending register
             // Level-sensitive or rising-edge detected: if line is active high, latch it
@@ -100,7 +95,7 @@ module interrupt_controller (
             end
 
             // 2. Handle Bus Transactions
-            if (valid_i && !ready_q) begin
+            if (req_i && !ready_q) begin
                 ready_q <= 1'b1;
                 if (addr_i[1:0] != 2'b00) begin
                     error_q <= 1'b1;
