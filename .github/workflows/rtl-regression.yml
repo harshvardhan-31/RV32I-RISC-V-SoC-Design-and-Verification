@@ -75,6 +75,16 @@ jobs:
           make test_phase3
           make test_phase4
 
+      - name: Print simulation logs on failure
+        if: failure()
+        run: |
+          for f in reports/simulation/*/*.log; do
+            if [ -f "$f" ]; then
+              echo "=== $f ==="
+              tail -n 30 "$f"
+            fi
+          done
+
       - name: Upload simulation logs
         if: always()
         uses: actions/upload-artifact@v4

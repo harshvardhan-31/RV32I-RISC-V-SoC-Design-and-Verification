@@ -227,8 +227,8 @@ module tb_soc_bus_integration;
         end
 
         // 2. Test UART Controller through Interconnect (Slave 1: 0x2000_0000)
-        bus_master_write(32'h2000_0008, 32'd50, 4'b1111); // BAUD_DIV
-        bus_master_read (32'h2000_0008, rd_data, rd_err);
+        bus_master_write(32'h2000_0010, 32'd50, 4'b1111); // BAUD_DIV (offset 0x10)
+        bus_master_read (32'h2000_0010, rd_data, rd_err);
         test_count++;
         if (!rd_err && rd_data == 32'd50) begin
             $display("[PASS] UART Controller register access via Interconnect: BAUD_DIV=50");
@@ -238,8 +238,8 @@ module tb_soc_bus_integration;
         end
 
         // 3. Test SPI Master through Interconnect (Slave 2: 0x2000_1000)
-        bus_master_write(32'h2000_1008, 32'd8, 4'b1111); // CLK_DIV
-        bus_master_read (32'h2000_1008, rd_data, rd_err);
+        bus_master_write(32'h2000_1010, 32'd8, 4'b1111); // CLK_DIV (offset 0x10)
+        bus_master_read (32'h2000_1010, rd_data, rd_err);
         test_count++;
         if (!rd_err && rd_data == 32'd8) begin
             $display("[PASS] SPI Master register access via Interconnect: CLK_DIV=8");

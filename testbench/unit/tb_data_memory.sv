@@ -50,6 +50,7 @@ module tb_data_memory;
         wdata <= w_data;
         be    <= w_be;
         @(posedge clk);
+        #1;
         valid <= 0;
         we    <= 0;
         test_count++;
@@ -68,6 +69,7 @@ module tb_data_memory;
         addr  <= r_addr;
         be    <= 4'b1111;
         @(posedge clk);
+        #1;
         valid <= 0;
         test_count++;
         if (!ready || error || rdata !== exp_data) begin
