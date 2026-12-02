@@ -59,7 +59,7 @@ module data_memory #(
     logic [13:0] word_idx;
 
     assign addr_offset     = addr_i - BASE_ADDR;
-    assign addr_in_range   = (addr_i >= BASE_ADDR) && (addr_offset < MEM_SIZE_BYTES);
+    assign addr_in_range   = (addr_i >= BASE_ADDR) && (addr_offset < 32'(MEM_SIZE_BYTES));
     assign addr_misaligned = (addr_i[1:0] != 2'b00);
     assign word_idx        = addr_offset[15:2];
 

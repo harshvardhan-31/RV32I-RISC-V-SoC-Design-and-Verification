@@ -145,7 +145,7 @@ module spi_master (
                             rx_shift <= {rx_shift[6:0], spi_miso_i};
                         end else begin
                             // CPHA=1: Shift next MOSI bit on leading edge
-                            spi_mosi_o <= tx_shift[7 - bit_cnt];
+                            spi_mosi_o <= tx_shift[3'd7 - bit_cnt[2:0]];
                         end
 
                         state <= SPI_TRAILING;
@@ -164,7 +164,7 @@ module spi_master (
                         if (!ctrl_cpha_q) begin
                             // CPHA=0: Shift next MOSI bit on trailing edge
                             if (bit_cnt < 4'd7) begin
-                                spi_mosi_o <= tx_shift[6 - bit_cnt];
+                                spi_mosi_o <= tx_shift[3'd6 - bit_cnt[2:0]];
                             end
                         end else begin
                             // CPHA=1: Sample MISO on trailing edge

@@ -148,8 +148,8 @@ module uart_controller (
                             uart_tx_o <= 1'b1; // Stop bit
                             tx_state  <= TX_STOP;
                         end else begin
-                            tx_bit_idx   <= tx_bit_idx + 1'b1;
-                            uart_tx_o    <= tx_shift_reg[tx_bit_idx + 1'b1];
+                            tx_bit_idx   <= tx_bit_idx + 3'd1;
+                            uart_tx_o    <= tx_shift_reg[tx_bit_idx + 3'd1];
                         end
                     end else begin
                         tx_baud_cnt <= tx_baud_cnt - 1'b1;

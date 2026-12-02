@@ -40,6 +40,8 @@ verilator --lint-only -Wall \
     "$REPO_ROOT/rtl/core/ex_mem_reg.sv" \
     "$REPO_ROOT/rtl/core/load_store_unit.sv" \
     "$REPO_ROOT/rtl/core/mem_wb_reg.sv" \
+    "$REPO_ROOT/rtl/core/hazard_unit.sv" \
+    "$REPO_ROOT/rtl/core/forwarding_unit.sv" \
     "$REPO_ROOT/rtl/core/cpu_core.sv"
 
 echo "[PASS] Phase 2 RTL passed Verilator lint checks cleanly."

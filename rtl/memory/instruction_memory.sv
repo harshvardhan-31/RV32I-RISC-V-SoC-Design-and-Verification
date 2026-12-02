@@ -44,7 +44,7 @@ module instruction_memory #(
     logic        addr_misaligned;
 
     assign addr_offset     = addr_i - BASE_ADDR;
-    assign addr_in_range   = (addr_i >= BASE_ADDR) && (addr_offset < MEM_SIZE_BYTES);
+    assign addr_in_range   = (addr_i >= BASE_ADDR) && (addr_offset < 32'(MEM_SIZE_BYTES));
     assign addr_misaligned = (addr_i[1:0] != 2'b00);
 
     // Synchronous 1-cycle read response

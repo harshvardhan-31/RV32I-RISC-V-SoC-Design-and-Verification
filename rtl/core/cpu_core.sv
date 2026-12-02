@@ -573,4 +573,9 @@ module cpu_core #(
     // wb_data, wb_rd_addr, (wb_valid && wb_reg_write) feed register_file above.
     // wb_data and wb_rd_addr also feed the MEM/WB→EX forwarding path.
 
+    // Tie off observability/status signals not consumed in unprivileged baseline
+    logic _unused_ok;
+    assign _unused_ok = &{1'b0, if_pc_plus4, imem_error_i, lsu_error,
+                          id_rd_used, id_sys_ecall, id_sys_ebreak, id_sys_fence};
+
 endmodule
