@@ -99,21 +99,21 @@ module tb_uart_controller;
         rst_n = 1;
         repeat (2) @(posedge clk);
 
-        // Test 1: Configure Baud Divisor to small value for simulation speed (divisor = 16)
-        bus_write(32'h2000_0008, 32'd16); // BAUD_DIV
-        bus_read (32'h2000_0008, rd_val);
+        // Test 1: Configure Baud Divisor to small value for simulation speed (15 -> 16 cycles/bit = 160ns)
+        bus_write(32'h2000_0010, 32'd15); // BAUD_DIV (offset 0x10)
+        bus_read (32'h2000_0010, rd_val);
         test_count++;
-        if (rd_val == 32'd16) $display("[PASS] Baud divisor configured to 16");
+        if (rd_val == 32'd15) $display("[PASS] Baud divisor configured to 15 (16 cycles/bit)");
         else begin $display("[FAIL] Baud divisor read mismatch: got %0d", rd_val); error_count++; end
 
-        // Test 2: Enable TX and RX in CONTROL register, and enable IRQ (bits: rx_en=1, tx_en=1, irq_en=1 -> 0x7)
-        bus_write(32'h2000_000C, 32'h0000_0007);
+        // Test 2: Enable TX, RX, and RX IRQ in CONTROL (bit0=tx_en, bit1=rx_en, bit3=rx_irq_en -> 4'b1011 = 0xB)
+        bus_write(32'h2000_000C, 32'h0000_000B);
         bus_read (32'h2000_000C, rd_val);
         test_count++;
-        if (rd_val[2:0] == 3'b111) $display("[PASS] Control register configured: rx_en, tx_en, irq_en");
+        if (rd_val[3:0] == 4'b1011) $display("[PASS] Control register configured: tx_en, rx_en, rx_irq_en");
         else begin $display("[FAIL] Control register mismatch: 0x%08h", rd_val); error_count++; end
 
-        // Test 3: Transmit byte 0xA5 via TX_DATA
+        // Test 3: Transmit byte 0xA5 via TXDATA (offset 0x00)
         bus_write(32'h2000_0000, 32'h0000_00A5);
 
         // Check TX line starts transmission (start bit = 0)
@@ -128,9 +128,9 @@ module tb_uart_controller;
 
         // Wait for transmission to complete (10 bits * 16 cycles = 160 cycles = 1600 ns)
         #2000;
-        bus_read(32'h2000_0004, rd_val); // Read STATUS
+        bus_read(32'h2000_0008, rd_val); // Read STATUS (offset 0x08)
         test_count++;
-        if (rd_val[1] == 1'b0) begin // tx_busy is bit 1
+        if (rd_val[0] == 1'b0 && rd_val[1] == 1'b1) begin // bit 0: tx_busy=0, bit 1: tx_ready=1
             $display("[PASS] UART TX completed, tx_busy deasserted");
         end else begin
             $display("[FAIL] UART TX still busy: STATUS = 0x%08h", rd_val);
@@ -143,27 +143,27 @@ module tb_uart_controller;
             uart_send_byte(8'h3C, 160ns);
         join
 
-        // Allow FSM to register stop bit and set RX ready
+        // Allow FSM to register stop bit and set RX valid
         #200;
-        bus_read(32'h2000_0004, rd_val); // Read STATUS
+        bus_read(32'h2000_0008, rd_val); // Read STATUS (offset 0x08)
         test_count++;
-        if (rd_val[0] == 1'b1) begin // rx_data_ready is bit 0
-            $display("[PASS] UART RX data ready flag asserted");
+        if (rd_val[2] == 1'b1) begin // rx_valid is bit 2
+            $display("[PASS] UART RX valid flag asserted");
         end else begin
-            $display("[FAIL] UART RX data ready flag not asserted: STATUS = 0x%08h", rd_val);
+            $display("[FAIL] UART RX valid flag not asserted: STATUS = 0x%08h", rd_val);
             error_count++;
         end
 
         test_count++;
         if (irq == 1'b1) begin
-            $display("[PASS] UART IRQ asserted on RX data ready");
+            $display("[PASS] UART IRQ asserted on RX valid");
         end else begin
             $display("[FAIL] UART IRQ not asserted");
             error_count++;
         end
 
-        // Test 5: Read RX_DATA and verify read-to-consume (clears rx_data_ready and IRQ)
-        bus_read(32'h2000_0000, rd_val); // Read RX_DATA
+        // Test 5: Read RXDATA (offset 0x04) and verify read-to-consume (clears rx_valid and IRQ)
+        bus_read(32'h2000_0004, rd_val); // Read RXDATA
         test_count++;
         if (rd_val[7:0] == 8'h3C) begin
             $display("[PASS] UART received correct data 0x3C");
@@ -172,13 +172,13 @@ module tb_uart_controller;
             error_count++;
         end
 
-        // Check that rx_data_ready is cleared
-        bus_read(32'h2000_0004, rd_val);
+        // Check that rx_valid is cleared
+        bus_read(32'h2000_0008, rd_val);
         test_count++;
-        if (rd_val[0] == 1'b0 && irq == 1'b0) begin
-            $display("[PASS] Reading RX_DATA successfully consumed buffer and cleared IRQ");
+        if (rd_val[2] == 1'b0 && irq == 1'b0) begin
+            $display("[PASS] Reading RXDATA successfully consumed buffer and cleared IRQ");
         end else begin
-            $display("[FAIL] RX ready or IRQ still asserted after read");
+            $display("[FAIL] RX valid or IRQ still asserted after read: STATUS=0x%08h, irq=%b", rd_val, irq);
             error_count++;
         end
 

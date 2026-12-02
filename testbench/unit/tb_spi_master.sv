@@ -96,47 +96,45 @@ module tb_spi_master;
             error_count++;
         end
 
-        // Test 2: Configure Clock Divider (DIV = 4 for fast simulation)
-        bus_write(32'h2000_1008, 32'd4);
-        bus_read (32'h2000_1008, rd_val);
+        // Test 2: Configure Clock Divider (CLK_DIV offset 0x10 = 4)
+        bus_write(32'h2000_1010, 32'd4);
+        bus_read (32'h2000_1010, rd_val);
         test_count++;
         if (rd_val == 32'd4) $display("[PASS] SPI divider set to 4");
         else begin $display("[FAIL] SPI divider read mismatch: %0d", rd_val); error_count++; end
 
-        // Test 3: Select Chip Select 0 (CS_REG = 4'b1110)
-        bus_write(32'h2000_1010, 32'h0000_000E);
-        bus_read (32'h2000_1010, rd_val);
+        // Test 3: Select Chip Select 0 (CS offset 0x14, index 0..3)
+        bus_write(32'h2000_1014, 32'h0000_0000);
+        bus_read (32'h2000_1014, rd_val);
         test_count++;
-        if (rd_val[3:0] == 4'b1110) $display("[PASS] Chip select 0 configured (4'b1110)");
-        else begin $display("[FAIL] CS config failed: %b", rd_val[3:0]); error_count++; end
+        if (rd_val[1:0] == 2'd0) $display("[PASS] Chip select index 0 configured");
+        else begin $display("[FAIL] CS config failed: %0d", rd_val[1:0]); error_count++; end
 
-        // Test 4: Configure CONTROL (Mode 0: CPOL=0, CPHA=0, IRQ_EN=1)
-        // bit 0: enable, bit 1: cpol, bit 2: cpha, bit 3: irq_en -> 4'b1001 = 0x9
+        // Test 4: Configure CONTROL (offset 0x0C: Mode 0: CPOL=0, CPHA=0, IRQ_EN=1, EN=1 -> 4'b1001 = 0x9)
         bus_write(32'h2000_100C, 32'h0000_0009);
 
-        // Test 5: Transmit Byte 0x55 and loop back inverted data on MISO
-        // We'll drive spi_miso synchronously when CS[0] is active
+        // Test 5: Transmit Byte 0x55 and loop back 0x55 on MISO
         fork
             begin
-                bus_write(32'h2000_1000, 32'h0000_0055); // write TX_DATA
+                bus_write(32'h2000_1000, 32'h0000_0055); // write TXDATA (offset 0x00)
             end
             begin
                 // Wait for CS[0] assertion
                 wait (spi_cs_n[0] == 1'b0);
-                // In Mode 0, MISO is sampled on rising edge of SCLK
+                // In Mode 0, MISO is sampled on leading (rising) edge; drive before each rising edge
                 for (int bit_idx = 7; bit_idx >= 0; bit_idx--) begin
-                    @(negedge spi_sclk);
-                    spi_miso <= (bit_idx % 2 == 0) ? 1'b1 : 1'b0; // Send pattern 0x55
+                    spi_miso <= (8'h55 >> bit_idx) & 1'b1;
+                    @(posedge spi_sclk);
                 end
             end
         join
 
-        // Wait for transfer completion
-        #500;
-        bus_read(32'h2000_1004, rd_val); // Read STATUS
+        // Wait for transfer completion (8 bits * 2 edges * 5 cycles = ~80 cycles = 800ns)
+        #1200;
+        bus_read(32'h2000_1008, rd_val); // Read STATUS (offset 0x08)
         test_count++;
-        if (rd_val[1] == 1'b0 && rd_val[0] == 1'b1) begin // busy=0, done=1
-            $display("[PASS] SPI transfer complete: busy=0, done=1");
+        if (rd_val[0] == 1'b0 && rd_val[1] == 1'b1 && rd_val[2] == 1'b1) begin // busy=0, rx_valid=1, tx_ready=1
+            $display("[PASS] SPI transfer complete: busy=0, rx_valid=1, tx_ready=1");
         end else begin
             $display("[FAIL] Transfer status incorrect: STATUS=0x%08h", rd_val);
             error_count++;
@@ -150,24 +148,22 @@ module tb_spi_master;
             error_count++;
         end
 
-        // Test 6: Read RX_DATA and verify W1C / clear of done flag
-        bus_read(32'h2000_1000, rd_val);
+        // Test 6: Read RXDATA (offset 0x04) and verify read-to-clear of rx_valid & IRQ
+        bus_read(32'h2000_1004, rd_val);
         test_count++;
         if (rd_val[7:0] == 8'h55) begin
-            $display("[PASS] SPI RX_DATA verified: 0x55");
+            $display("[PASS] SPI RXDATA verified: 0x55");
         end else begin
-            $display("[FAIL] SPI RX_DATA mismatch: got 0x%02h, expected 0x55", rd_val[7:0]);
+            $display("[FAIL] SPI RXDATA mismatch: got 0x%02h, expected 0x55", rd_val[7:0]);
             error_count++;
         end
 
-        // Clear done flag via STATUS W1C
-        bus_write(32'h2000_1004, 32'h0000_0001);
-        bus_read (32'h2000_1004, rd_val);
+        bus_read(32'h2000_1008, rd_val); // Read STATUS
         test_count++;
-        if (rd_val[0] == 1'b0 && irq == 1'b0) begin
-            $display("[PASS] W1C cleared done flag and deasserted IRQ");
+        if (rd_val[1] == 1'b0 && irq == 1'b0) begin
+            $display("[PASS] Reading RXDATA cleared rx_valid and deasserted IRQ");
         end else begin
-            $display("[FAIL] Done flag or IRQ still asserted after W1C");
+            $display("[FAIL] rx_valid or IRQ still asserted after RXDATA read: STATUS=0x%08h irq=%b", rd_val, irq);
             error_count++;
         end
 
