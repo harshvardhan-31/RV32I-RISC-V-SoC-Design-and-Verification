@@ -84,9 +84,9 @@ module tb_instruction_decoder;
         instr = 32'hFFF58513;
         check_decode(7'b0010011, 5'd10, 3'b000, 5'd11, 5'd31, 7'b1111111, 1'b1, 1'b0, 1'b1, 1'b0, "I-type ADDI");
 
-        // Test 4: I-type LW x8, 16(x9) -> imm=16, rs1=9, funct3=010, rd=8, opcode=0000011
+        // Test 4: I-type LW x8, 16(x9) -> imm=16 (instr[24:20]=5'd16), rs1=9, funct3=010, rd=8, opcode=0000011
         instr = 32'h0104A403;
-        check_decode(7'b0000011, 5'd8, 3'b010, 5'd9, 5'd0, 7'b0000000, 1'b1, 1'b0, 1'b1, 1'b0, "I-type LW");
+        check_decode(7'b0000011, 5'd8, 3'b010, 5'd9, 5'd16, 7'b0000000, 1'b1, 1'b0, 1'b1, 1'b0, "I-type LW");
 
         // Test 5: S-type SW x12, 8(x13) -> rs2=12, rs1=13, funct3=010, imm=8, opcode=0100011
         instr = 32'h00C6A423;

@@ -77,19 +77,20 @@ module tb_register_file;
             check_ports(32'h0000_0000, 32'h0000_0000, "Reset state verification");
         end
 
-        // Release reset
+        // Release reset on negedge so synchronous inputs are race-free
+        @(negedge clk);
         rst_n = 1;
-        @(posedge clk);
 
         // Test 2: Write then read every register x1 to x31
         for (i = 1; i < 32; i = i + 1) begin
-            @(posedge clk);
+            @(negedge clk);
             we      = 1'b1;
             rd_addr = i[4:0];
             rd_data = 32'hA000_0000 + i;
+            @(posedge clk);
         end
 
-        @(posedge clk);
+        @(negedge clk);
         we = 1'b0; // Deassert write enable
 
         // Read back each register on both ports
@@ -105,41 +106,42 @@ module tb_register_file;
         check_ports(32'hA000_0005, 32'hA000_000A, "Simultaneous different register read");
 
         // Test 4: Write to x0 must be ignored and x0 must always read zero
-        @(posedge clk);
+        @(negedge clk);
         we      = 1'b1;
         rd_addr = 5'd0;
         rd_data = 32'hDEAD_BEEF;
-
         @(posedge clk);
+
+        @(negedge clk);
         we = 1'b0;
         rs1_addr = 5'd0;
         rs2_addr = 5'd0;
         check_ports(32'h0000_0000, 32'h0000_0000, "x0 write ignored and read 0");
 
         // Test 5: we = 0 must not modify register contents
-        @(posedge clk);
+        @(negedge clk);
         we      = 1'b0;
         rd_addr = 5'd7;
         rd_data = 32'h1122_3344;
-
         @(posedge clk);
+
+        @(negedge clk);
         rs1_addr = 5'd7;
         rs2_addr = 5'd7;
         check_ports(32'hA000_0007, 32'hA000_0007, "we=0 does not corrupt data");
 
         // Test 6: Same-cycle write and read of same register
-        // Write to x15; combinational read sees old value in cycle, updated next cycle
-        @(posedge clk);
+        // Write to x15; combinational read sees old value before posedge, updated after posedge
+        @(negedge clk);
         we      = 1'b1;
         rd_addr = 5'd15;
         rd_data = 32'hCAFE_BABE;
         rs1_addr = 5'd15;
-        #1;
         check_ports(32'hA000_000F, 32'h0000_0000, "Same cycle read gets registered value before posedge");
 
         @(posedge clk);
+        @(negedge clk);
         we = 1'b0;
-        #1;
         check_ports(32'hCAFE_BABE, 32'h0000_0000, "Read reflects updated value after posedge");
 
         $display("=== tb_register_file PASSED: All %0d checks passed successfully ===", test_count);
