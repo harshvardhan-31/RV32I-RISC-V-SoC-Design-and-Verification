@@ -69,11 +69,14 @@ jobs:
           cat reports/simulation/phase3/lint_phase3.log 2>/dev/null || true
           cat reports/simulation/phase4/lint_phase4.log 2>/dev/null || true
 
-      - name: Run Phase 2, Phase 3, and Phase 4 Test Suites
-        run: |
-          make test_phase2
-          make test_phase3
-          make test_phase4
+      - name: Run Phase 2 Test Suite
+        run: make test_phase2
+
+      - name: Run Phase 3 Test Suite
+        run: make test_phase3
+
+      - name: Run Phase 4 Test Suite
+        run: make test_phase4
 
       - name: Print simulation logs on failure
         if: failure()
