@@ -187,6 +187,15 @@ module spi_master (
                         div_cnt <= div_cnt - 1'b1;
                     end
                 end
+
+                default: begin
+                    // Recover safely from an illegal/unknown FSM encoding.
+                    state        <= SPI_IDLE;
+                    div_cnt      <= clk_div_q;
+                    bit_cnt      <= 4'd0;
+                    sclk_reg     <= ctrl_cpol_q;
+                    spi_mosi_o   <= 1'b0;
+                end
             endcase
         end
     end
