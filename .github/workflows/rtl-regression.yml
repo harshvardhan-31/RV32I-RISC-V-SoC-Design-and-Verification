@@ -12,12 +12,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
       - name: Run Python static repository audit
         run: python3 scripts/audit_repository.py
@@ -28,13 +28,20 @@ jobs:
           bash scripts/check_script_error_handling.sh
           make -n test_all
 
+      - name: Upload static audit log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-audit-log
+          path: reports/audit/static_audit.log
+
   rtl-simulation:
     name: Icarus Verilog & Verilator Lint (Phases 2-4)
     runs-on: ubuntu-latest
     needs: static-audit
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Install Icarus Verilog and Verilator
         run: |
@@ -67,7 +74,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch'
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Check optional RISC-V GCC / Spike / ACT4 / Coverage
         run: |

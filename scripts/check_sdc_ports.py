@@ -17,14 +17,42 @@ SDC_FILES = [
 ]
 
 
+def extract_paren_block(text, open_idx):
+    depth = 0
+    for i in range(open_idx, len(text)):
+        if text[i] == "(":
+            depth += 1
+        elif text[i] == ")":
+            depth -= 1
+            if depth == 0:
+                return text[open_idx + 1 : i], i
+    return None, -1
+
+
 def parse_top_ports():
     with open(TOP_SV, "r", encoding="utf-8", errors="replace") as f:
         text = re.sub(r"//.*", "", f.read())
-    m = re.search(r"module\s+rv32i_soc_top\b.*?\((.*?)\)\s*;", text, flags=re.DOTALL)
+    m = re.search(r"\bmodule\s+rv32i_soc_top\b", text)
     if not m:
-        raise RuntimeError("Could not parse rv32i_soc_top port list")
+        raise RuntimeError("Could not find module rv32i_soc_top")
+    cur = m.end()
+    while cur < len(text) and text[cur].isspace():
+        cur += 1
+    if cur < len(text) and text[cur] == "#":
+        cur += 1
+        while cur < len(text) and text[cur].isspace():
+            cur += 1
+        if cur < len(text) and text[cur] == "(":
+            _, end_p = extract_paren_block(text, cur)
+            cur = end_p + 1
+            while cur < len(text) and text[cur].isspace():
+                cur += 1
+    if cur >= len(text) or text[cur] != "(":
+        raise RuntimeError("Could not locate rv32i_soc_top port list")
+    port_block, _ = extract_paren_block(text, cur)
+
     ports = {}
-    for line in m.group(1).split(","):
+    for line in port_block.split(","):
         line = line.strip()
         if not line:
             continue
@@ -62,7 +90,7 @@ def main():
         for e in errors:
             print(f"[FAIL] {e}")
         sys.exit(1)
-    print(f"[PASS] All SDC port references match rv32i_soc_top ({len(ports)} ports verified).")
+    print(f"[PASS] All SDC port references match rv32i_soc_top ({len(ports)} ports verified: {', '.join(sorted(ports))}).")
     sys.exit(0)
 
 
