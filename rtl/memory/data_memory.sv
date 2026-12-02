@@ -38,8 +38,8 @@ module data_memory #(
     logic [7:0] mem_b3 [0:NUM_WORDS-1];
 
     // Optional preloading from file
-    initial begin
-        if (INIT_FILE != "") begin
+    initial begin : init_mem
+        if (INIT_FILE != "") begin : init_file_blk
             // If initialized as 32-bit words:
             logic [31:0] temp_mem [0:NUM_WORDS-1];
             $readmemh(INIT_FILE, temp_mem);
