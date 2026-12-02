@@ -120,6 +120,7 @@ module tb_data_memory;
         addr  <= 32'h1000_1000;
         be    <= 4'b1111;
         @(posedge clk);
+        #1;
         valid <= 0;
         test_count++;
         if (ready && error) begin
@@ -136,6 +137,7 @@ module tb_data_memory;
         addr  <= 32'h1000_0001;
         be    <= 4'b1111;
         @(posedge clk);
+        #1;
         valid <= 0;
         test_count++;
         if (ready && error) begin
