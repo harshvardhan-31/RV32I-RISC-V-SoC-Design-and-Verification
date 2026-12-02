@@ -57,6 +57,7 @@ jobs:
       - name: Print lint logs on failure
         if: failure()
         run: |
+          cat reports/simulation/phase2/lint_phase2.log 2>/dev/null || true
           cat reports/simulation/phase3/lint_phase3.log 2>/dev/null || true
           cat reports/simulation/phase4/lint_phase4.log 2>/dev/null || true
 

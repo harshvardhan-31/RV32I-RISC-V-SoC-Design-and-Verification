@@ -187,6 +187,10 @@ module spi_master (
                         div_cnt <= div_cnt - 1'b1;
                     end
                 end
+
+                default: begin
+                    state <= SPI_IDLE;
+                end
             endcase
         end
     end
