@@ -78,7 +78,7 @@ module data_memory_bus_model #(
             wait_count     <= 0;
             in_transaction <= 1'b0;
         end else begin
-            if (req_i) begin
+            if (req_i && !ready_o) begin
                 if (!in_transaction) begin
                     in_transaction <= 1'b1;
                     wait_count     <= 0;
@@ -87,7 +87,9 @@ module data_memory_bus_model #(
                 end
 
                 if (wait_count >= wait_cycles_cfg) begin
-                    ready_o <= 1'b1;
+                    ready_o        <= 1'b1;
+                    in_transaction <= 1'b0;
+                    wait_count     <= 0;
 
                     // Address validation
                     if ((addr_i >= BASE_ADDR) && (addr_i + 3 < BASE_ADDR + MEM_SIZE_BYTES)) begin
