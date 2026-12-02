@@ -113,7 +113,6 @@ module bus_interconnect (
     logic sel_spi;
     logic sel_timer;
     logic sel_irq;
-    logic sel_unmapped;
 
     always_comb begin
         sel_dmem     = 1'b0;
@@ -121,7 +120,6 @@ module bus_interconnect (
         sel_spi      = 1'b0;
         sel_timer    = 1'b0;
         sel_irq      = 1'b0;
-        sel_unmapped = 1'b0;
 
         if (m_req_i) begin
             // 0x1000_0000 - 0x1000_FFFF (64 KiB)
@@ -139,8 +137,6 @@ module bus_interconnect (
             // 0x2000_3000 - 0x2000_3FFF (4 KiB)
             end else if (m_addr_i[31:12] == 20'h20003) begin
                 sel_irq = 1'b1;
-            end else begin
-                sel_unmapped = 1'b1;
             end
         end
     end
