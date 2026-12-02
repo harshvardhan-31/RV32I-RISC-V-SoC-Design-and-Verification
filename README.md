@@ -1,9 +1,11 @@
 # RV32I RISC-V SoC — Design and Verification
 
-A 32-bit RV32I RISC-V System-on-Chip (SoC) featuring an in-order five-stage pipelined CPU (IF, ID, EX, MEM, WB), hardware hazard detection, full data forwarding, a 64 KiB instruction memory, a 64 KiB byte-masked data memory, a custom single-master 5-slave crossbar interconnect, and memory-mapped peripherals (UART, SPI Master, 32-bit Timer, Interrupt Controller).
+**Author:** Harshvardhan Salvi  
+**Repository:** https://github.com/harshvardhan-31/RV32I-RISC-V-SoC-Design-and-Verification  
 
-> **Project Status: Phase 1–5 RTL & Verification Implemented (`NOT RUN` on host) | Phase 6–7 Physical Design & Sign-off (`BLOCKED`)**  
-> Post-audit repair branch `repair/phase1-to-phase7-audit` reconciles all RTL interfaces, testbenches, SDC constraints, Makefile targets, automation scripts, and documentation statuses. Simulation and ASIC EDA execution require a Linux/CI environment with Icarus Verilog, Verilator, Yosys, OpenSTA, OpenROAD, SKY130 PDK, and 64× OpenRAM 2 KiB SRAM macros.
+A 32-bit unprivileged RV32I RISC-V System-on-Chip (SoC) featuring an in-order five-stage pipelined CPU (`IF`, `ID`, `EX`, `MEM`, `WB`), hardware hazard detection, full data forwarding, a 64 KiB instruction memory, a 64 KiB byte-masked data memory, a custom single-master 5-slave crossbar interconnect, and memory-mapped peripherals (UART, SPI Master, 32-bit Timer, 4-source Interrupt Controller).
+
+> **Project Status:** Static Repository Audit, RTL Elaboration, and Verilator RTL Lint (`-Wall`) **PASSED** in GitHub Actions (`Run 46931499251`). Phase 2–4 Icarus Verilog simulation suites have one remaining testbench failure under investigation; Phase 5 (`ACT4`/`Spike`/random) is **NOT RUN**; Phase 6–7 ASIC synthesis/physical sign-off is **BLOCKED** pending EDA tools and 64× OpenRAM 2 KiB SRAM macros.
 
 ---
 
@@ -147,18 +149,67 @@ flowchart TD
 
 ---
 
-## How to Run Simulations Locally
+## Repository Directory Structure
+
+```text
+├── rtl/                  # Synthesizable SystemVerilog RTL (core, memory, bus, peripherals, top)
+├── testbench/            # Unit, system integration, Phase 5 harnesses, and behavioral models
+├── programs/             # Assembly tests, hex images, and linker script (link.ld)
+├── verification/         # ACT4 config, Spike ISS differential framework, random gen, coverage
+├── constraints/          # SDC timing constraints & synchronizer exceptions (rv32i_soc.sdc)
+├── synthesis/            # Yosys generic and SKY130 synthesis scripts
+├── physical_design/      # OpenSTA timing & OpenROAD P&R configuration/scripts
+├── scripts/              # Simulation, lint, audit, synthesis, P&R, and sign-off runners
+├── reports/              # Audit reports, simulation logs, optimization & PPA templates
+├── docs/                 # Architecture specs, roadmap, and central evidence index
+└── .github/workflows/    # GitHub Actions CI (static audit, Verilator lint, Icarus sims)
+```
+
+---
+
+## Tools and Technologies
+
+- **HDL & Simulation:** SystemVerilog (IEEE 1800-2012), Icarus Verilog (`iverilog` / `vvp`), Verilator (`--lint-only -Wall`)
+- **Verification & Reference:** Python 3, RISC-V GCC (`riscv32-unknown-elf-gcc`), Spike ISS, ACT4 (optional/external toolchain)
+- **ASIC Flow (Target):** Yosys, OpenSTA, OpenROAD-flow-scripts, SkyWater SKY130 (`sky130_fd_sc_hd`), KLayout / Magic / Netgen
+
+---
+
+## How to Install Dependencies and Run Each Phase
 
 ```bash
-# Run all Phase 4 unit and system simulations
-bash scripts/run_phase4_sim.sh
+# Ubuntu / Debian simulation & lint tools
+sudo apt-get update && sudo apt-get install -y iverilog verilator python3 make
 
-# Or via Makefile
-make test_phase4
+# Static repository, interface, elaboration, SDC, and build checks
+python3 scripts/audit_repository.py
+bash scripts/check_make_targets.sh
+bash scripts/check_script_error_handling.sh
 
-# Run Verilator lint checks
+# Phase 2–4 Verilator RTL lint
+bash scripts/lint_phase2.sh
+bash scripts/lint_phase3.sh
 bash scripts/lint_phase4.sh
 
-# Build assembly firmware hex files
-bash scripts/build_firmware.sh
+# Phase 2–4 Icarus Verilog simulations
+make test_phase2
+make test_phase3
+make test_phase4
+
+# Phase 5–7 (requires external RISC-V GCC / Spike / Yosys / OpenSTA / OpenROAD / OpenRAM macros)
+make test_phase5
+make phase6_all
+make phase7_all
 ```
+
+---
+
+## Verification, Synthesis & Architectural Boundaries
+
+- **CI Evidence (GitHub Actions [Run 46931499251](https://github.com/harshvardhan-31/RV32I-RISC-V-SoC-Design-and-Verification/actions/runs/46931499251)):**
+  - `Static Repository, Interface, SDC & Build Checks`: **PASSED** (`audit_repository.py`, `iverilog -g2012 -tnull` top-level elaboration, `check_make_targets.sh`, `check_script_error_handling.sh`).
+  - `Run Verilator RTL Lint`: **PASSED** (Phase 2, Phase 3, and Phase 4 clean under `verilator --lint-only -Wall`).
+  - `Run Phase 2, Phase 3, and Phase 4 Test Suites`: **FAILED** (one remaining testbench failure under investigation).
+- **Architectural Boundaries:** Unprivileged RV32I v2.2 baseline only (no CSRs, no M-mode traps/interrupt preemption; `ECALL`/`EBREAK` decoded without trap handler; software polls 4-source INTC `PENDING`/`ENABLE`/`CLEAR` at `0x2000_3000`).
+- **Physical Design & PPA Blocker:** Full-chip SKY130 GDSII and sign-off remain **BLOCKED** until 64× `sky130_sram_2kbyte_1rw1r_32x512_8` OpenRAM macros are compiled and Yosys/OpenSTA/OpenROAD are executed. No synthetic PPA numbers are claimed.
+- **Evidence Index:** See [docs/evidence_index.md](docs/evidence_index.md) and [reports/audit/final_audit_summary.md](reports/audit/final_audit_summary.md).
