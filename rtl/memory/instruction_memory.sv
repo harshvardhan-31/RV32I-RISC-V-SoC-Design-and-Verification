@@ -40,11 +40,16 @@ module instruction_memory #(
 
     // Address decoding & alignment checks
     logic [31:0] addr_offset;
+    logic [32:0] addr_sub_ext;
     logic        addr_in_range;
     logic        addr_misaligned;
 
-    assign addr_offset     = addr_i - BASE_ADDR;
-    assign addr_in_range   = (addr_i >= BASE_ADDR) && (addr_offset < 32'(MEM_SIZE_BYTES));
+    // Keep the subtraction borrow explicitly so the parameterized memory
+    // remains correct even when BASE_ADDR is non-zero and near 0xFFFF_FFFF.
+    assign addr_sub_ext    = {1'b0, addr_i} - {1'b0, BASE_ADDR};
+    assign addr_offset     = addr_sub_ext[31:0];
+    assign addr_in_range   = !addr_sub_ext[32] &&
+                             (addr_offset < 32'(MEM_SIZE_BYTES));
     assign addr_misaligned = (addr_i[1:0] != 2'b00);
 
     // Synchronous 1-cycle read response

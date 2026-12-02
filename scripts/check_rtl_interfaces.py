@@ -1,223 +1,197 @@
 #!/usr/bin/env python3
 """
 check_rtl_interfaces.py
-Static RTL hierarchy, port, parameter, and reset-policy checker for SystemVerilog files.
-Uses balanced-parenthesis parsing over module bodies and runs SystemVerilog elaboration
-via Icarus Verilog / Verilator when available in PATH.
+
+Checks duplicate SystemVerilog module declarations and the repository reset
+policy, then uses a real HDL frontend (Icarus Verilog preferred) to elaborate
+the complete rv32i_soc_top hierarchy.
+
+Port/parameter connectivity is deliberately NOT inferred with regexes:
+SystemVerilog syntax (ANSI ports, parameter lists, interfaces, macros and
+expressions) is too rich for a reliable regular-expression instantiation
+parser. The compiler elaboration is the authoritative check for named ports,
+parameter overrides and unresolved modules.
 """
+
+from __future__ import annotations
 
 import os
 import re
 import shutil
 import subprocess
 import sys
+from collections import defaultdict
+from pathlib import Path
 
-REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-RTL_DIR = os.path.join(REPO_ROOT, "rtl")
+REPO_ROOT = Path(__file__).resolve().parent.parent
+RTL_DIR = REPO_ROOT / "rtl"
+TOP_MODULE = "rv32i_soc_top"
 
 
-def strip_comments(text):
+def strip_comments(text: str) -> str:
+    """Remove block and line comments for lightweight declaration checks."""
     text = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
-    text = re.sub(r"//.*", "", text)
+    text = re.sub(r"//[^\n]*", "", text)
     return text
 
 
-def extract_paren_block(text, open_idx):
-    """Given index of '(', return (inner_text, close_idx) using balanced parens."""
-    if open_idx >= len(text) or text[open_idx] != "(":
-        return None, -1
-    depth = 0
-    for i in range(open_idx, len(text)):
-        ch = text[i]
-        if ch == "(":
-            depth += 1
-        elif ch == ")":
-            depth -= 1
-            if depth == 0:
-                return text[open_idx + 1 : i], i
-    return None, -1
+def discover_sv_files() -> list[Path]:
+    return sorted(p for p in RTL_DIR.rglob("*.sv") if p.is_file())
 
 
-def skip_ws(text, idx):
-    while idx < len(text) and text[idx].isspace():
-        idx += 1
-    return idx
+def check_module_declarations(sv_files: list[Path]) -> list[str]:
+    """Detect missing RTL, malformed module termination and duplicate names."""
+    errors: list[str] = []
+    declarations: dict[str, list[str]] = defaultdict(list)
 
+    if not sv_files:
+        return [f"No SystemVerilog source files found under {RTL_DIR}"]
 
-def parse_modules(sv_files):
-    modules = {}
-    duplicates = []
     for path in sv_files:
-        with open(path, "r", encoding="utf-8", errors="replace") as f:
-            raw = strip_comments(f.read())
+        raw = path.read_text(encoding="utf-8", errors="replace")
+        text = strip_comments(raw)
+        rel = path.relative_to(REPO_ROOT).as_posix()
 
-        pos = 0
-        while True:
-            mm = re.search(r"\bmodule\s+(\w+)\b", raw[pos:])
-            if not mm:
-                break
-            mod_name = mm.group(1)
-            cur = pos + mm.end()
-            cur = skip_ws(raw, cur)
+        module_names = re.findall(
+            r"\bmodule\s+(?:(?:automatic|static)\s+)?([A-Za-z_][A-Za-z0-9_$]*)",
+            text,
+        )
+        endmodule_count = len(re.findall(r"\bendmodule\b", text))
 
-            param_block = ""
-            if cur < len(raw) and raw[cur] == "#":
-                cur = skip_ws(raw, cur + 1)
-                if cur < len(raw) and raw[cur] == "(":
-                    param_block, end_p = extract_paren_block(raw, cur)
-                    if end_p == -1:
-                        break
-                    cur = skip_ws(raw, end_p + 1)
+        for name in module_names:
+            declarations[name].append(rel)
 
-            port_block = ""
-            if cur < len(raw) and raw[cur] == "(":
-                port_block, end_port = extract_paren_block(raw, cur)
-                if end_port == -1:
-                    break
-                cur = skip_ws(raw, end_port + 1)
-
-            semi_idx = raw.find(";", cur)
-            if semi_idx == -1:
-                break
-            body_start = semi_idx + 1
-            endmod_m = re.search(r"\bendmodule\b", raw[body_start:])
-            body_end = body_start + endmod_m.start() if endmod_m else len(raw)
-            body = raw[body_start:body_end]
-            pos = body_end + (len("endmodule") if endmod_m else 0)
-
-            params = set(
-                re.findall(
-                    r"\bparameter\b(?:\s+\w+|\s*\[[^\]]+\])*\s+(\w+)\s*=",
-                    param_block,
-                )
+        if len(module_names) != endmodule_count:
+            errors.append(
+                f"{rel}: found {len(module_names)} module declaration(s) "
+                f"but {endmodule_count} endmodule token(s)"
             )
-            ports = {}
-            for line in port_block.split(","):
-                line = line.strip()
-                if not line:
-                    continue
-                pm = re.match(r"^(input|output|inout)\b(.*)$", line, flags=re.DOTALL)
-                if pm:
-                    direction = pm.group(1)
-                    rest = pm.group(2).strip()
-                    name_m = re.search(r"(\w+)\s*(?:\[[^\]]*\])?\s*$", rest)
-                    if name_m:
-                        ports[name_m.group(1)] = direction
 
-            if mod_name in modules:
-                duplicates.append((mod_name, os.path.relpath(path, REPO_ROOT)))
-            modules[mod_name] = {
-                "path": os.path.relpath(path, REPO_ROOT),
-                "params": params,
-                "ports": ports,
-                "body": body,
-            }
-    return modules, duplicates
+    for name, paths in sorted(declarations.items()):
+        if len(paths) > 1:
+            errors.append(
+                f"Duplicate module '{name}' declared in: {', '.join(paths)}"
+            )
 
+    if TOP_MODULE not in declarations:
+        errors.append(f"Required top module '{TOP_MODULE}' was not found")
 
-def check_instantiations(modules):
-    errors = []
-    mod_names = set(modules.keys())
-    for mod_name, info in modules.items():
-        body = info["body"]
-        # Scan statements in module body for <target_module> [#(...)] <inst_name> (...);
-        idx = 0
-        for m in re.finditer(r"\b(\w+)\b", body):
-            if m.start() < idx:
-                continue
-            target = m.group(1)
-            if target not in mod_names:
-                continue
-            cur = skip_ws(body, m.end())
-            param_ovr = ""
-            if cur < len(body) and body[cur] == "#":
-                cur = skip_ws(body, cur + 1)
-                if cur < len(body) and body[cur] == "(":
-                    param_ovr, end_p = extract_paren_block(body, cur)
-                    if end_p == -1:
-                        continue
-                    cur = skip_ws(body, end_p + 1)
-            inst_m = re.match(r"(\w+)\b", body[cur:])
-            if not inst_m:
-                continue
-            inst_name = inst_m.group(1)
-            cur = skip_ws(body, cur + inst_m.end())
-            if cur >= len(body) or body[cur] != "(":
-                continue
-            conn_block, end_c = extract_paren_block(body, cur)
-            if end_c == -1:
-                continue
-            cur = skip_ws(body, end_c + 1)
-            if cur >= len(body) or body[cur] != ";":
-                continue
-            idx = cur + 1
-
-            for pm in re.finditer(r"\.(\w+)\s*\(", param_ovr):
-                pname = pm.group(1)
-                if pname not in modules[target]["params"]:
-                    errors.append(
-                        f"{info['path']}: {inst_name} ({target}) invalid parameter override .{pname}"
-                    )
-
-            for cm in re.finditer(r"\.(\w+)\s*\(", conn_block):
-                port = cm.group(1)
-                if port not in modules[target]["ports"]:
-                    errors.append(
-                        f"{info['path']}: {inst_name} ({target}) invalid port .{port}"
-                    )
     return errors
 
 
-def check_reset_polarity(sv_files):
-    warnings = []
+def check_reset_policy(sv_files: list[Path]) -> list[str]:
+    """Enforce the documented synchronous active-low rst_ni convention."""
+    errors: list[str] = []
+    async_reset_pattern = re.compile(
+        r"always_ff\s*@\s*\([^)]*\bnegedge\s+rst_ni\b",
+        flags=re.IGNORECASE,
+    )
+
     for path in sv_files:
-        with open(path, "r", encoding="utf-8", errors="replace") as f:
-            raw = strip_comments(f.read())
-        if re.search(r"always_ff\s*@\s*\([^)]*negedge\s+rst_ni", raw):
-            warnings.append(
-                f"{os.path.relpath(path, REPO_ROOT)}: uses asynchronous negedge rst_ni (baseline is synchronous active-low)"
+        text = strip_comments(path.read_text(encoding="utf-8", errors="replace"))
+        if async_reset_pattern.search(text):
+            rel = path.relative_to(REPO_ROOT).as_posix()
+            errors.append(
+                f"{rel}: asynchronous 'negedge rst_ni' found; "
+                "the project baseline specifies synchronous active-low reset"
             )
-    return warnings
+
+    return errors
 
 
-def check_elaboration(sv_files):
-    """Run actual SystemVerilog elaboration if iverilog or verilator is installed."""
+def run_iverilog_elaboration(sv_files: list[Path]) -> tuple[bool | None, str]:
+    """Elaborate the complete SoC and let Icarus validate real module ports."""
     iverilog = shutil.which("iverilog")
-    if iverilog:
-        cmd = [iverilog, "-g2012", "-Wall", "-tnull", "-s", "rv32i_soc_top"] + sv_files
-        proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
-        if proc.returncode != 0:
-            return False, f"iverilog elaboration failed:\n{proc.stdout}\n{proc.stderr}"
-        return True, "iverilog -g2012 -tnull elaboration PASSED"
-    return True, "iverilog not in PATH (elaboration deferred to rtl-simulation job)"
+    if not iverilog:
+        return None, (
+            "Icarus Verilog is not installed; compiler-based port/parameter "
+            "elaboration was skipped. CI installs Icarus before this check."
+        )
+
+    include_dirs = [
+        RTL_DIR / "core",
+        RTL_DIR / "memory",
+        RTL_DIR / "bus",
+        RTL_DIR / "peripherals",
+        RTL_DIR / "top",
+    ]
+
+    cmd = [
+        iverilog,
+        "-g2012",
+        "-Wall",
+        "-tnull",
+        "-s",
+        TOP_MODULE,
+    ]
+    for include_dir in include_dirs:
+        if include_dir.is_dir():
+            cmd.append(f"-I{include_dir}")
+    cmd.extend(str(path) for path in sv_files)
+
+    proc = subprocess.run(
+        cmd,
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    output = (proc.stdout or "") + (proc.stderr or "")
+
+    if proc.returncode != 0:
+        return False, (
+            "Icarus Verilog elaboration FAILED "
+            f"(exit {proc.returncode}).\n"
+            f"Command: {' '.join(cmd)}\n{output}"
+        )
+
+    return True, (
+        "Icarus Verilog elaboration PASSED for "
+        f"{TOP_MODULE} ({len(sv_files)} RTL source files).\n{output}"
+    )
 
 
-def main():
-    sv_files = []
-    for root, _, files in os.walk(RTL_DIR):
-        for fn in sorted(files):
-            if fn.endswith(".sv"):
-                sv_files.append(os.path.join(root, fn))
+def main() -> int:
+    sv_files = discover_sv_files()
+    module_errors = check_module_declarations(sv_files)
+    reset_errors = check_reset_policy(sv_files)
+    elaboration_ok, elaboration_message = run_iverilog_elaboration(sv_files)
 
-    modules, duplicates = parse_modules(sv_files)
-    inst_errors = check_instantiations(modules)
-    reset_warnings = check_reset_polarity(sv_files)
-    elab_ok, elab_msg = check_elaboration(sv_files)
+    print(
+        f"[RTL_CHECK] Discovered {len(sv_files)} SystemVerilog files "
+        f"under {RTL_DIR.relative_to(REPO_ROOT)}."
+    )
 
-    print(f"[RTL_CHECK] Parsed {len(modules)} modules across {len(sv_files)} files.")
-    for mod_name, path in duplicates:
-        print(f"[FAIL] Duplicate module declaration: {mod_name} in {path}")
-    for err in inst_errors:
-        print(f"[FAIL] {err}")
-    for warn in reset_warnings:
-        print(f"[WARN] {warn}")
-    print(f"[RTL_CHECK] Elaboration: {elab_msg}")
+    errors = module_errors + reset_errors
+    for error in errors:
+        print(f"[FAIL] {error}")
 
-    if duplicates or inst_errors or reset_warnings or not elab_ok:
-        sys.exit(1)
-    print("[PASS] All RTL module interfaces, parameter overrides, and reset policies are consistent.")
-    sys.exit(0)
+    if module_errors:
+        print("[RTL_CHECK] Module declaration checks FAILED.")
+    else:
+        print("[PASS] No duplicate modules; required top module is present.")
+
+    if reset_errors:
+        print("[RTL_CHECK] Reset-policy checks FAILED.")
+    else:
+        print("[PASS] No asynchronous negedge rst_ni reset blocks found.")
+
+    print(f"[RTL_CHECK] Elaboration: {elaboration_message}")
+    if elaboration_ok is True:
+        print("[PASS] Compiler-based top-level port/parameter elaboration passed.")
+    elif elaboration_ok is None:
+        print("[SKIP] Compiler-based elaboration not run in this environment.")
+    else:
+        errors.append("Compiler-based elaboration failed.")
+        print("[FAIL] Compiler-based elaboration failed.")
+
+    if errors:
+        print(f"[FAIL] RTL interface audit found {len(errors)} issue(s).")
+        return 1
+
+    print("[PASS] RTL declaration and reset-policy audit passed.")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -189,7 +189,12 @@ module spi_master (
                 end
 
                 default: begin
-                    state <= SPI_IDLE;
+                    // Recover safely from an illegal/unknown FSM encoding.
+                    state        <= SPI_IDLE;
+                    div_cnt      <= clk_div_q;
+                    bit_cnt      <= 4'd0;
+                    sclk_reg     <= ctrl_cpol_q;
+                    spi_mosi_o   <= 1'b0;
                 end
             endcase
         end
