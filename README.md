@@ -5,21 +5,21 @@
 
 A 32-bit unprivileged RV32I RISC-V System-on-Chip (SoC) featuring an in-order five-stage pipelined CPU (`IF`, `ID`, `EX`, `MEM`, `WB`), hardware hazard detection, full data forwarding, a 64 KiB instruction memory, a 64 KiB byte-masked data memory, a custom single-master 5-slave crossbar interconnect, and memory-mapped peripherals (UART, SPI Master, 32-bit Timer, 4-source Interrupt Controller).
 
-> **Project Status:** Static Repository Audit, RTL Elaboration, and Verilator RTL Lint (`-Wall`) **PASSED** in GitHub Actions (`Run 46931499251`). Phase 2–4 Icarus Verilog simulation suites have one remaining testbench failure under investigation; Phase 5 (`ACT4`/`Spike`/random) is **NOT RUN**; Phase 6–7 ASIC synthesis/physical sign-off is **BLOCKED** pending EDA tools and 64× OpenRAM 2 KiB SRAM macros.
+> **Project Status:** Static Repository Audit, RTL Elaboration, Verilator RTL Lint (`-Wall`), and **all 21 Phase 2–4 Icarus Verilog simulation testbenches** **PASSED** locally and in GitHub Actions ([Run 47140238967](https://github.com/harshvardhan-31/RV32I-RISC-V-SoC-Design-and-Verification/actions/runs/47140238967)). Phase 5 (`ACT4`/`Spike`/random) is **IMPLEMENTED / NOT RUN** (awaiting `riscv32-unknown-elf-gcc` and `spike`); Phase 6–7 ASIC synthesis/physical sign-off is **BLOCKED** pending Yosys/OpenSTA/OpenROAD and 64× OpenRAM 2 KiB SRAM macros.
 
 ---
 
 ## Development Phases & Progress
 
-Status terminology: `PLANNED` | `SPECIFIED` | `IMPLEMENTED` | `COMPILED` | `UNIT VERIFIED` | `INTEGRATION VERIFIED` | `ARCHITECTURALLY VERIFIED` | `SYNTHESIZED` | `PHYSICALLY IMPLEMENTED` | `PHYSICALLY VERIFIED` | `SIGNED OFF` | `BLOCKED`.
+Status terminology: `PLANNED` | `SPECIFIED` | `IMPLEMENTED` | `COMPILED` | `UNIT VERIFIED` | `INTEGRATION VERIFIED` | `COMPLETED & VERIFIED` | `ARCHITECTURALLY VERIFIED` | `SYNTHESIZED` | `PHYSICALLY IMPLEMENTED` | `PHYSICALLY VERIFIED` | `SIGNED OFF` | `BLOCKED`.
 
 | Phase | Description | Status | Deliverables / Artifacts |
 |---|---|---|---|
-| **Phase 1** | **Project Foundation & Architecture** | **SPECIFIED** | Specifications, memory map, pipeline diagrams, verification plan |
-| **Phase 2** | **RV32I Pipelined Processor Core** | **IMPLEMENTED** *(Sim NOT RUN on host)* | 12 synthesizable RTL modules, unit/system TBs, models, assembly tests |
-| **Phase 3** | **Hazard Detection & Forwarding** | **IMPLEMENTED** *(Sim NOT RUN on host)* | `hazard_unit.sv`, `forwarding_unit.sv`, CPU integration, self-checking TBs |
-| **Phase 4** | **Memory Subsystem & Peripheral Integration** | **IMPLEMENTED** *(Sim NOT RUN on host)* | 64K IMEM, 64K DMEM, bus interconnect, UART, SPI, Timer, INTC, `rv32i_soc_top`, 9 TBs |
-| **Phase 5** | **Verification & Validation** | **IMPLEMENTED / NOT RUN** | ACT4 config, Spike differential harness, 100-seed random gen, coverage monitor |
+| **Phase 1** | **Project Foundation & Architecture** | **COMPLETED (SPECIFIED)** | Specifications, memory map, pipeline diagrams, verification plan |
+| **Phase 2** | **RV32I Pipelined Processor Core** | **COMPLETED & VERIFIED** *(8/8 TBs PASSED)* | 12 synthesizable RTL modules, unit/system TBs, models, sim logs (`reports/simulation/phase2/`) |
+| **Phase 3** | **Hazard Detection & Forwarding** | **COMPLETED & VERIFIED** *(4/4 TBs PASSED)* | `hazard_unit.sv`, `forwarding_unit.sv`, CPU integration, self-checking TBs, sim logs (`reports/simulation/phase3/`) |
+| **Phase 4** | **Memory Subsystem & Peripheral Integration** | **COMPLETED & VERIFIED** *(9/9 TBs PASSED)* | 64K IMEM, 64K DMEM, bus interconnect, UART, SPI, Timer, INTC, `rv32i_soc_top`, sim logs (`reports/simulation/phase4/`) |
+| **Phase 5** | **Verification & Validation** | **IMPLEMENTED / NOT RUN** | ACT4 config, Spike differential harness, 100-seed random gen, coverage monitor (awaiting `riscv32-unknown-elf-gcc` & `spike`) |
 | **Phase 6** | **Synthesis & Physical Design** | **BLOCKED** | Yosys scripts, repaired SDC constraints, OpenSTA/OpenROAD flow (awaiting EDA & 64× SRAM macros) |
 | **Phase 7** | **Optimization & Final Sign-off** | **BLOCKED** | Numeric PPA comparison engine, sign-off gates, pre-release tag `v0.7.0-physical-baseline` |
 
@@ -206,10 +206,10 @@ make phase7_all
 
 ## Verification, Synthesis & Architectural Boundaries
 
-- **CI Evidence (GitHub Actions [Run 46931499251](https://github.com/harshvardhan-31/RV32I-RISC-V-SoC-Design-and-Verification/actions/runs/46931499251)):**
+- **CI Evidence (GitHub Actions [Run 47140238967](https://github.com/harshvardhan-31/RV32I-RISC-V-SoC-Design-and-Verification/actions/runs/47140238967)):**
   - `Static Repository, Interface, SDC & Build Checks`: **PASSED** (`audit_repository.py`, `iverilog -g2012 -tnull` top-level elaboration, `check_make_targets.sh`, `check_script_error_handling.sh`).
   - `Run Verilator RTL Lint`: **PASSED** (Phase 2, Phase 3, and Phase 4 clean under `verilator --lint-only -Wall`).
-  - `Run Phase 2, Phase 3, and Phase 4 Test Suites`: **FAILED** (one remaining testbench failure under investigation).
+  - `Run Phase 2, Phase 3, and Phase 4 Test Suites`: **PASSED** (all 21 testbenches passed: Phase 2 `8/8`, Phase 3 `4/4`, Phase 4 `9/9`; local logs archived in `reports/simulation/phase2/`, `phase3/`, and `phase4/`).
 - **Architectural Boundaries:** Unprivileged RV32I v2.2 baseline only (no CSRs, no M-mode traps/interrupt preemption; `ECALL`/`EBREAK` decoded without trap handler; software polls 4-source INTC `PENDING`/`ENABLE`/`CLEAR` at `0x2000_3000`).
 - **Physical Design & PPA Blocker:** Full-chip SKY130 GDSII and sign-off remain **BLOCKED** until 64× `sky130_sram_2kbyte_1rw1r_32x512_8` OpenRAM macros are compiled and Yosys/OpenSTA/OpenROAD are executed. No synthetic PPA numbers are claimed.
 - **Evidence Index:** See [docs/evidence_index.md](docs/evidence_index.md) and [reports/audit/final_audit_summary.md](reports/audit/final_audit_summary.md).
