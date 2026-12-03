@@ -1,0 +1,14 @@
+VCD info: dumpfile sim_out/tb_cpu_forwarding.vcd opened for output.
+PASS FWD-SEQ-A: EX/MEM->EX and MEM/WB->EX forwarding
+PASS FWD-SEQ-B: MEM/WB->EX forwarding for 2-back producer
+PASS FWD-SEQ-C: Branch operand forwarding, correct path taken
+PASS FWD-SEQ-D: Genuine immediate JALR forwarding dependency (ADDI x1 -> JALR x4, x1, 0)
+PASS FWD-SEQ-E: Store data forwarding
+PASS FWD-SEQ-F: Load-use stall + MEM/WB forwarding
+PASS FWD-SEQ-G: Register x0 protection verified (writes ignored, never forwarded)
+PASS FWD-SEQ-H: Back-to-back producer priority (EX/MEM wins over MEM/WB)
+
+=================================================
+ALL 8 SYSTEM CPU FORWARDING TESTS PASSED
+=================================================
+testbench/system/tb_cpu_forwarding.sv:343: $finish called at 2325000 (1ps)

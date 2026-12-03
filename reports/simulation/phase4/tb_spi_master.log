@@ -1,0 +1,14 @@
+=================================================================
+Starting Unit Test: tb_spi_master
+=================================================================
+[PASS] Reset states verified: CS_N=1111, SCLK=0, IRQ=0
+[PASS] SPI divider set to 4
+[PASS] Chip select index 0 configured
+[PASS] SPI transfer complete: busy=0, rx_valid=1, tx_ready=1
+[PASS] SPI IRQ asserted upon completion
+[PASS] SPI RXDATA verified: 0x55
+[PASS] Reading RXDATA cleared rx_valid and deasserted IRQ
+-----------------------------------------------------------------
+Test Summary: 7 Tests, 0 Failures
+-----------------------------------------------------------------
+testbench/unit/tb_spi_master.sv:175: $finish called at 2235000 (1ps)

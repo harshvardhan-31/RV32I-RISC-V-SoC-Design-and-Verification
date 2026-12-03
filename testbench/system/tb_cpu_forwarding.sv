@@ -45,16 +45,16 @@
 `define LUI(rd, imm20)       {20'(imm20), 5'(rd), `OPCODE_LUI}
 
 // S-type
-`define SW(rs2, rs1, offset) {offset[11:5], 5'(rs2), 5'(rs1), 3'b010, offset[4:0], `OPCODE_STORE}
+`define SW(rs2, rs1, offset) {7'((offset) >> 5), 5'(rs2), 5'(rs1), 3'b010, 5'(offset), `OPCODE_STORE}
 
 // B-type: BEQ rs1, rs2, offset
 `define BEQ(rs1, rs2, offset) \
-    {1'(offset[12]), 6'(offset[10:5]), 5'(rs2), 5'(rs1), 3'b000, \
-     4'(offset[4:1]), 1'(offset[11]), `OPCODE_BRANCH}
+    {1'((offset) >> 12), 6'((offset) >> 5), 5'(rs2), 5'(rs1), 3'b000, \
+     4'((offset) >> 1), 1'((offset) >> 11), `OPCODE_BRANCH}
 
 // JAL rd, offset
 `define JAL(rd, offset) \
-    {1'(offset[20]), 10'(offset[10:1]), 1'(offset[11]), 8'(offset[19:12]), \
+    {1'((offset) >> 20), 10'((offset) >> 1), 1'((offset) >> 11), 8'((offset) >> 12), \
      5'(rd), `OPCODE_JAL}
 
 module tb_cpu_forwarding;

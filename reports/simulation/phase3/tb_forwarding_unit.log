@@ -1,0 +1,26 @@
+VCD info: dumpfile sim_out/tb_forwarding_unit.vcd opened for output.
+PASS FORWARD-01-exmem-rs1
+PASS FORWARD-02-memwb-rs1
+PASS FORWARD-03-both-match-rs1-exmem-wins
+PASS FORWARD-04-rd-x0-no-fwd
+PASS FORWARD-05-exmem-regwrite-0-no-fwd
+PASS FORWARD-06-exmem-load-no-fwd
+PASS FORWARD-07-exmem-rs2
+PASS FORWARD-08-memwb-rs2
+PASS FORWARD-09-both-match-rs2-exmem-wins
+PASS FORWARD-10-memwb-rd-x0-no-fwd
+PASS FORWARD-11-no-match-no-fwd
+PASS FORWARD-12-exmem-load-fallback-memwb
+PASS FORWARD-13-exmem-invalid-entry-no-fwd
+PASS FORWARD-14-memwb-invalid-entry-no-fwd
+PASS FORWARD-15-exmem-invalid-rs2-no-fwd
+PASS FORWARD-16-memwb-invalid-rs2-no-fwd
+PASS FORWARD-17-memwb-regwrite0-rs1-no-fwd
+PASS FORWARD-18-memwb-regwrite0-rs2-no-fwd
+PASS FORWARD-19-memwb-rd-x0-rs1-no-fwd
+PASS FORWARD-20-simultaneous-dual-stage-forwarding
+
+=================================================
+ALL 20 FORWARDING-UNIT TESTS PASSED SUCCESSFULLY
+=================================================
+testbench/unit/tb_forwarding_unit.sv:261: $finish called at 20000 (1ps)

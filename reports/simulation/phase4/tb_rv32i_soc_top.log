@@ -1,0 +1,14 @@
+=================================================================
+Starting System Test: tb_rv32i_soc_top
+=================================================================
+[INFO] SoC Reset deasserted. CPU execution started.
+[PASS] CPU store executed: Data Memory[0] = 0x00000042
+[PASS] CPU load executed: Register x3 = 0x00000042
+[PASS] CPU MMIO configured Timer: COMPARE=10, timer_en=1
+[PASS] Top-level soc_irq asserted via Timer compare match and Interrupt Controller
+[PASS] External input correctly delayed by synchronizer on cycle 1
+[PASS] External input successfully propagated through 2-stage synchronizer on cycle 2
+-----------------------------------------------------------------
+Test Summary: 6 Tests, 0 Failures
+-----------------------------------------------------------------
+testbench/system/tb_rv32i_soc_top.sv:183: $finish called at 820000 (1ps)

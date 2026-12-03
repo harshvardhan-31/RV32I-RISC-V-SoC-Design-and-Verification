@@ -1,0 +1,17 @@
+=================================================================
+Starting Unit Test: tb_interrupt_controller
+=================================================================
+[PASS] Reset PENDING is 0
+[PASS] Reset ENABLE is 0
+[PASS] UART IRQ latched into PENDING[0]
+[PASS] Masked interrupt did not assert irq_o
+[PASS] Enabling source 0 asserted irq_o
+[PASS] W1C cleared PENDING[0] and deasserted irq_o
+[PASS] Multiple IRQ sources (SPI, Timer, Ext) latched simultaneously
+[PASS] irq_o asserted when matching enabled source
+[PASS] All pending bits cleared
+[PASS] Incoming active event took priority over simultaneous W1C clear
+-----------------------------------------------------------------
+Test Summary: 10 Tests, 0 Failures
+-----------------------------------------------------------------
+testbench/unit/tb_interrupt_controller.sv:201: $finish called at 585000 (1ps)

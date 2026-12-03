@@ -1,0 +1,18 @@
+=================================================================
+Starting Unit Test: tb_bus_interconnect
+=================================================================
+[PASS] Slave 0 correctly selected for 0x1000_0040
+[PASS] Slave 0 response correctly routed back to master
+[PASS] Slave 1 correctly selected for 0x2000_0004
+[PASS] Slave 1 response correctly routed back to master
+[PASS] Slave 2 selected for 0x2000_1008
+[PASS] Slave 2 response routed
+[PASS] Slave 3 selected for 0x2000_200C
+[PASS] Slave 3 response routed
+[PASS] Slave 4 selected for 0x2000_3000
+[PASS] Slave 4 response routed
+[PASS] Unmapped address 0x3000_0000 flagged error with ready=1
+-----------------------------------------------------------------
+Test Summary: 11 Tests, 0 Failures
+-----------------------------------------------------------------
+testbench/unit/tb_bus_interconnect.sv:210: $finish called at 205000 (1ps)

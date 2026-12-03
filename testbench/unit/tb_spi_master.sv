@@ -119,12 +119,12 @@ module tb_spi_master;
                 bus_write(32'h2000_1000, 32'h0000_0055); // write TXDATA (offset 0x00)
             end
             begin
-                // Wait for CS[0] assertion
+                // Pre-drive MSB (bit 7) before first leading edge, then shift on trailing edge
+                spi_miso <= (8'h55 >> 7) & 1'b1;
                 wait (spi_cs_n[0] == 1'b0);
-                // In Mode 0, MISO is sampled on leading (rising) edge; drive before each rising edge
-                for (int bit_idx = 7; bit_idx >= 0; bit_idx--) begin
+                for (int bit_idx = 6; bit_idx >= 0; bit_idx--) begin
+                    @(negedge spi_sclk);
                     spi_miso <= (8'h55 >> bit_idx) & 1'b1;
-                    @(posedge spi_sclk);
                 end
             end
         join

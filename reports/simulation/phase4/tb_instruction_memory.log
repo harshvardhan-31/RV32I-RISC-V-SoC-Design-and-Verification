@@ -1,0 +1,14 @@
+=================================================================
+Starting Unit Test: tb_instruction_memory
+=================================================================
+[PASS] Idle state: ready=0, error=0
+[PASS] Read Word at 0x0000_0000: ready=1, error=0, rdata=0x00500093
+[PASS] Read Word at 0x0000_0004: ready=1, error=0, rdata=0x00a00113
+[PASS] Read Word at 0x0000_0008: ready=1, error=0, rdata=0x002081b3
+[PASS] Read Word at 0x0000_0FFC (Top boundary): ready=1, error=0, rdata=0xdeadbeef
+[PASS] Out-of-bounds Address 0x0000_1000 Error Response: ready=1, error=1, rdata=0x00000000
+[PASS] Misaligned Address 0x0000_0002 Error Response: ready=1, error=1, rdata=0x00000000
+-----------------------------------------------------------------
+Test Summary: 7 Tests, 0 Failures
+-----------------------------------------------------------------
+testbench/unit/tb_instruction_memory.sv:135: $finish called at 156000 (1ps)

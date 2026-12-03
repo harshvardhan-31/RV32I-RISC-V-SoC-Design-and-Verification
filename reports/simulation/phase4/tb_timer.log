@@ -1,0 +1,14 @@
+=================================================================
+Starting Unit Test: tb_timer
+=================================================================
+[PASS] Reset COUNT is 0
+[PASS] Reset COMPARE is 0xFFFFFFFF
+[PASS] COMPARE set to 10
+[PASS] Timer counted up: COUNT = 18
+[PASS] Compare match status asserted
+[PASS] Timer IRQ asserted to system
+[PASS] W1C successfully cleared IRQ status and IRQ line
+-----------------------------------------------------------------
+Test Summary: 7 Tests, 0 Failures
+-----------------------------------------------------------------
+testbench/unit/tb_timer.sv:149: $finish called at 555000 (1ps)

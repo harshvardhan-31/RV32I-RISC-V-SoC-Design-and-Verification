@@ -1,0 +1,26 @@
+================================================================
+   RV32I 5-STAGE PIPELINED CPU CORE - SYSTEM VERIFICATION
+================================================================
+[INFO] Reset released. Processor running from PC = 0x0000_0000...
+
+=== Verifying Register File Contents ===
+[PASS] x1 == 10 (ADDI)
+[PASS] x2 == 20 (ADDI)
+[PASS] x3 == 30 (ADD x1 + x2)
+[PASS] x4 == 10 (SUB x2 - x1)
+[PASS] x5 == 0 (AND x1 & x2)
+[PASS] x6 == 30 (OR x1 | x2)
+[PASS] x7 == 30 (XOR x1 ^ x2)
+[PASS] x8 == 40 (SLLI x1 << 2)
+[PASS] x9 == 1 (SLT x1 < x2)
+[PASS] x11 == 0x12345000 (LUI)
+[PASS] x13 == 0x10000000 (LUI)
+[PASS] Data Memory[0x1000_0000] == 30 (SW successful)
+[PASS] x14 == 30 (LW successful)
+[PASS] x15 == 42 (Branch taken and skipped/flushed instruction did not write!)
+
+================================================================
+   tb_cpu_core: ALL SYSTEM TESTS PASSED SUCCESSFULLY! (10/10)
+================================================================
+
+testbench/system/tb_cpu_core.sv:324: $finish called at 2045000 (1ps)

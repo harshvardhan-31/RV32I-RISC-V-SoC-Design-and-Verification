@@ -308,6 +308,15 @@ module cpu_core #(
     logic        ex_reg_write;
     logic [1:0]  ex_wb_sel;
 
+    // WB->ID bypass: when WB writes rd on the same clock edge that ID latches
+    // into ID/EX, forward wb_data so ID/EX does not capture stale register data.
+    logic [31:0] id_rs1_fwd;
+    logic [31:0] id_rs2_fwd;
+    assign id_rs1_fwd = (wb_valid && wb_reg_write && (wb_rd_addr != 5'd0) && (wb_rd_addr == id_rs1))
+                        ? wb_data : id_rs1_data;
+    assign id_rs2_fwd = (wb_valid && wb_reg_write && (wb_rd_addr != 5'd0) && (wb_rd_addr == id_rs2))
+                        ? wb_data : id_rs2_data;
+
     id_ex_reg u_id_ex_reg (
         .clk_i      (clk_i),
         .rst_ni     (rst_ni),
@@ -316,8 +325,8 @@ module cpu_core #(
         .valid_i    (id_valid),
         .pc_i       (id_pc),
         .pc_plus4_i (id_pc_plus4),
-        .rs1_data_i (id_rs1_data),
-        .rs2_data_i (id_rs2_data),
+        .rs1_data_i (id_rs1_fwd),
+        .rs2_data_i (id_rs2_fwd),
         .imm_i      (id_imm),
         .rs1_addr_i (id_rs1),
         .rs2_addr_i (id_rs2),
@@ -422,20 +431,12 @@ module cpu_core #(
     logic [31:0] fwd_rs1_val;
     logic [31:0] fwd_rs2_val;
 
-    always_comb begin
-        // Operand A (rs1)
-        case (fwd_sel_a)
-            2'b10:   fwd_rs1_val = mem_alu_result; // from EX/MEM (ALU result)
-            2'b01:   fwd_rs1_val = wb_data;         // from MEM/WB (ALU or load data)
-            default: fwd_rs1_val = ex_rs1_data;     // from register file via ID/EX
-        endcase
-        // Operand B (rs2)
-        case (fwd_sel_b)
-            2'b10:   fwd_rs2_val = mem_alu_result;
-            2'b01:   fwd_rs2_val = wb_data;
-            default: fwd_rs2_val = ex_rs2_data;
-        endcase
-    end
+    assign fwd_rs1_val = (fwd_sel_a == 2'b10) ? mem_alu_result :
+                         (fwd_sel_a == 2'b01) ? wb_data        :
+                                                ex_rs1_data;
+    assign fwd_rs2_val = (fwd_sel_b == 2'b10) ? mem_alu_result :
+                         (fwd_sel_b == 2'b01) ? wb_data        :
+                                                ex_rs2_data;
 
     // ---- ALU Operand Muxes ----
     // alu_src_a: 0 = rs1 (forwarded)   1 = PC   (AUIPC)
