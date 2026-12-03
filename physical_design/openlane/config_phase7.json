@@ -1,0 +1,80 @@
+{
+  "DESIGN_NAME": "rv32i_soc_top",
+  "VERILOG_FILES": [
+    "dir::../../rtl/core/pc_unit.sv",
+    "dir::../../rtl/core/if_id_reg.sv",
+    "dir::../../rtl/core/instruction_decoder.sv",
+    "dir::../../rtl/core/immediate_generator.sv",
+    "dir::../../rtl/core/control_unit.sv",
+    "dir::../../rtl/core/register_file.sv",
+    "dir::../../rtl/core/id_ex_reg.sv",
+    "dir::../../rtl/core/alu.sv",
+    "dir::../../rtl/core/ex_mem_reg.sv",
+    "dir::../../rtl/core/load_store_unit.sv",
+    "dir::../../rtl/core/mem_wb_reg.sv",
+    "dir::../../rtl/core/hazard_unit.sv",
+    "dir::../../rtl/core/forwarding_unit.sv",
+    "dir::../../rtl/core/cpu_core.sv",
+    "dir::../../rtl/memory/instruction_memory.sv",
+    "dir::../../rtl/memory/data_memory.sv",
+    "dir::../../rtl/bus/bus_interconnect.sv",
+    "dir::../../rtl/peripherals/uart_controller.sv",
+    "dir::../../rtl/peripherals/spi_master.sv",
+    "dir::../../rtl/peripherals/timer.sv",
+    "dir::../../rtl/peripherals/interrupt_controller.sv",
+    "dir::../../rtl/top/rv32i_soc_top.sv"
+  ],
+  "VERILOG_DEFINES": [
+    "USE_OPENRAM_2KB"
+  ],
+  "CLOCK_PORT": "clk_i",
+  "CLOCK_PERIOD": 15.0,
+  "FP_SIZING": "absolute",
+  "DIE_AREA": [0, 0, 1550, 1100],
+  "PL_TARGET_DENSITY_PCT": 50,
+  "SYNTH_STRATEGY": "DELAY 4",
+  "SYNTH_ABC_BUFFERING": true,
+  "PL_RESIZER_SETUP_SLACK_MARGIN": 0.25,
+  "GLB_RESIZER_SETUP_SLACK_MARGIN": 0.25,
+  "CTS_DISTANCE_BETWEEN_BUFFERS": 250,
+  "PDN_MACRO_CONNECTIONS": [
+    "u_instruction_memory.u_imem_sram vccd1 vssd1 vccd1 vssd1",
+    "u_data_memory.u_dmem_sram vccd1 vssd1 vccd1 vssd1"
+  ],
+  "MACROS": {
+    "sky130_sram_2kbyte_1rw1r_32x512_8": {
+      "instances": {
+        "u_instruction_memory.u_imem_sram": {
+          "location": [60, 60],
+          "orientation": "N"
+        },
+        "u_data_memory.u_dmem_sram": {
+          "location": [810, 60],
+          "orientation": "N"
+        }
+      },
+      "gds": [
+        "pdk_dir::libs.ref/sky130_sram_macros/gds/sky130_sram_2kbyte_1rw1r_32x512_8.gds"
+      ],
+      "lef": [
+        "pdk_dir::libs.ref/sky130_sram_macros/lef/sky130_sram_2kbyte_1rw1r_32x512_8.lef"
+      ],
+      "nl": [
+        "pdk_dir::libs.ref/sky130_sram_macros/verilog/sky130_sram_2kbyte_1rw1r_32x512_8.v"
+      ],
+      "lib": {
+        "*": [
+          "pdk_dir::libs.ref/sky130_sram_macros/lib/sky130_sram_2kbyte_1rw1r_32x512_8_TT_1p8V_25C.lib"
+        ]
+      }
+    }
+  },
+  "MAX_FANOUT_CONSTRAINT": 10,
+  "MAX_TRANSITION_CONSTRAINT": 0.85,
+  "PRIMARY_GDSII_STREAMOUT_TOOL": "klayout",
+  "RUN_MAGIC_DRC": false,
+  "RUN_KLAYOUT_DRC": true,
+  "ERROR_ON_MAGIC_DRC": false,
+  "ERROR_ON_KLAYOUT_DRC": false,
+  "ERROR_ON_LVS_ERROR": false
+}

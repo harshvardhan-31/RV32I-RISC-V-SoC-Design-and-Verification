@@ -1,0 +1,52 @@
+[
+  {
+    "seed": 101,
+    "status": "GENERATED",
+    "asm": "reports/verification/phase5/random/rand_seed_101.s"
+  },
+  {
+    "seed": 102,
+    "status": "GENERATED",
+    "asm": "reports/verification/phase5/random/rand_seed_102.s"
+  },
+  {
+    "seed": 103,
+    "status": "GENERATED",
+    "asm": "reports/verification/phase5/random/rand_seed_103.s"
+  },
+  {
+    "seed": 104,
+    "status": "GENERATED",
+    "asm": "reports/verification/phase5/random/rand_seed_104.s"
+  },
+  {
+    "seed": 105,
+    "status": "GENERATED",
+    "asm": "reports/verification/phase5/random/rand_seed_105.s"
+  },
+  {
+    "seed": 106,
+    "status": "GENERATED",
+    "asm": "reports/verification/phase5/random/rand_seed_106.s"
+  },
+  {
+    "seed": 107,
+    "status": "GENERATED",
+    "asm": "reports/verification/phase5/random/rand_seed_107.s"
+  },
+  {
+    "seed": 108,
+    "status": "GENERATED",
+    "asm": "reports/verification/phase5/random/rand_seed_108.s"
+  },
+  {
+    "seed": 109,
+    "status": "GENERATED",
+    "asm": "reports/verification/phase5/random/rand_seed_109.s"
+  },
+  {
+    "seed": 110,
+    "status": "GENERATED",
+    "asm": "reports/verification/phase5/random/rand_seed_110.s"
+  }
+]

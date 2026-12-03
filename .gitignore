@@ -14,3 +14,5 @@ RV32I_Phase7_Optimization_Final_Signoff/
 
 # Temporary and local scripts
 scripts/*.ps1
+
+physical_design/openlane/runs/

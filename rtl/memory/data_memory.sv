@@ -29,6 +29,54 @@ module data_memory #(
     output logic        error_o
 );
 
+`ifdef USE_OPENRAM_2KB
+    // 2 KiB OpenRAM Hard Macro Implementation (sky130_sram_2kbyte_1rw1r_32x512_8)
+    // Used for SKY130 ASIC synthesis & physical design (512 x 32-bit words).
+    localparam int EFF_SIZE_BYTES = 2048;
+
+    logic [31:0] addr_offset;
+    logic        addr_in_range;
+    logic        addr_misaligned;
+    logic        req_fire;
+    logic        access_ok;
+    logic        last_we_q;
+    logic [31:0] sram_dout;
+    logic [31:0] sram_dout1_unused;
+
+    assign addr_offset     = addr_i - BASE_ADDR;
+    assign addr_in_range   = (addr_i >= BASE_ADDR) && (addr_offset < 32'(EFF_SIZE_BYTES));
+    assign addr_misaligned = (addr_i[1:0] != 2'b00);
+    assign req_fire        = req_i && !ready_o;
+    assign access_ok       = req_fire && addr_in_range && !addr_misaligned;
+
+    sky130_sram_2kbyte_1rw1r_32x512_8 u_dmem_sram (
+        .clk0   (clk_i),
+        .csb0   (!access_ok),
+        .web0   (!we_i),
+        .wmask0 (be_i),
+        .addr0  (addr_offset[10:2]),
+        .din0   (wdata_i),
+        .dout0  (sram_dout),
+        .clk1   (1'b0),
+        .csb1   (1'b1),
+        .addr1  (9'd0),
+        .dout1  (sram_dout1_unused)
+    );
+
+    always_ff @(posedge clk_i) begin
+        if (!rst_ni) begin
+            ready_o   <= 1'b0;
+            error_o   <= 1'b0;
+            last_we_q <= 1'b0;
+        end else begin
+            ready_o   <= req_fire;
+            error_o   <= req_fire && (!addr_in_range || addr_misaligned);
+            last_we_q <= access_ok && we_i;
+        end
+    end
+
+    assign rdata_o = (ready_o && !error_o && !last_we_q) ? sram_dout : 32'h0000_0000;
+`else
     localparam int NUM_WORDS = MEM_SIZE_BYTES / 4;
 
     // 4 x 8-bit memory arrays (byte lanes) for synthesizable byte-masked RAM
@@ -96,5 +144,6 @@ module data_memory #(
             end
         end
     end
+`endif
 
 endmodule

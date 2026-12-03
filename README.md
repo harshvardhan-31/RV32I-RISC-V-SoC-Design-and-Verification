@@ -5,13 +5,13 @@
 
 A 32-bit unprivileged RV32I RISC-V System-on-Chip (SoC) featuring an in-order five-stage pipelined CPU (`IF`, `ID`, `EX`, `MEM`, `WB`), hardware hazard detection, full data forwarding, a 64 KiB instruction memory, a 64 KiB byte-masked data memory, a custom single-master 5-slave crossbar interconnect, and memory-mapped peripherals (UART, SPI Master, 32-bit Timer, 4-source Interrupt Controller).
 
-> **Project Status:** Static Repository Audit, RTL Elaboration, Verilator RTL Lint (`-Wall`), and **all 21 Phase 2–4 Icarus Verilog simulation testbenches** **PASSED** locally and in GitHub Actions ([Run 47140238967](https://github.com/harshvardhan-31/RV32I-RISC-V-SoC-Design-and-Verification/actions/runs/47140238967)). Phase 5 (`ACT4`/`Spike`/random) is **IMPLEMENTED / NOT RUN** (awaiting `riscv32-unknown-elf-gcc` and `spike`); Phase 6–7 ASIC synthesis/physical sign-off is **BLOCKED** pending Yosys/OpenSTA/OpenROAD and 64× OpenRAM 2 KiB SRAM macros.
+> **Project Status:** Static Repository Audit, Verilator RTL Lint (`-Wall`), and **all 21 Phase 2–4 Icarus Verilog testbenches** **PASSED** locally and in GitHub Actions ([Run 47140841703](https://github.com/harshvardhan-31/RV32I-RISC-V-SoC-Design-and-Verification/actions/runs/47140841703)). Phase 5 architectural smoke (`tb_arch_test`) and random generation executed; Spike ISS differential testing remains **NOT RUN** (awaiting `riscv32-unknown-elf-gcc` + `spike`). Phase 6 & Phase 7 **SKY130 RTL-to-GDSII flows (`phase6_baseline` & `phase7_optimized`) EXECUTED** via OpenLane 2.3.10 with `2 × sky130_sram_2kbyte_1rw1r_32x512_8` OpenRAM macros (`Fmax_TT = 90.42 MHz`, `-13.9%` die area, `0` TritonRoute DRC violations, `36.45 MB` KLayout GDSII).
 
 ---
 
 ## Development Phases & Progress
 
-Status terminology: `PLANNED` | `SPECIFIED` | `IMPLEMENTED` | `COMPILED` | `UNIT VERIFIED` | `INTEGRATION VERIFIED` | `COMPLETED & VERIFIED` | `ARCHITECTURALLY VERIFIED` | `SYNTHESIZED` | `PHYSICALLY IMPLEMENTED` | `PHYSICALLY VERIFIED` | `SIGNED OFF` | `BLOCKED`.
+Status terminology: `PLANNED` | `SPECIFIED` | `IMPLEMENTED` | `COMPILED` | `UNIT VERIFIED` | `INTEGRATION VERIFIED` | `COMPLETED & VERIFIED` | `PHYSICALLY IMPLEMENTED` | `BLOCKED`.
 
 | Phase | Description | Status | Deliverables / Artifacts |
 |---|---|---|---|
@@ -19,9 +19,9 @@ Status terminology: `PLANNED` | `SPECIFIED` | `IMPLEMENTED` | `COMPILED` | `UNIT
 | **Phase 2** | **RV32I Pipelined Processor Core** | **COMPLETED & VERIFIED** *(8/8 TBs PASSED)* | 12 synthesizable RTL modules, unit/system TBs, models, sim logs (`reports/simulation/phase2/`) |
 | **Phase 3** | **Hazard Detection & Forwarding** | **COMPLETED & VERIFIED** *(4/4 TBs PASSED)* | `hazard_unit.sv`, `forwarding_unit.sv`, CPU integration, self-checking TBs, sim logs (`reports/simulation/phase3/`) |
 | **Phase 4** | **Memory Subsystem & Peripheral Integration** | **COMPLETED & VERIFIED** *(9/9 TBs PASSED)* | 64K IMEM, 64K DMEM, bus interconnect, UART, SPI, Timer, INTC, `rv32i_soc_top`, sim logs (`reports/simulation/phase4/`) |
-| **Phase 5** | **Verification & Validation** | **IMPLEMENTED / NOT RUN** | ACT4 config, Spike differential harness, 100-seed random gen, coverage monitor (awaiting `riscv32-unknown-elf-gcc` & `spike`) |
-| **Phase 6** | **Synthesis & Physical Design** | **BLOCKED** | Yosys scripts, repaired SDC constraints, OpenSTA/OpenROAD flow (awaiting EDA & 64× SRAM macros) |
-| **Phase 7** | **Optimization & Final Sign-off** | **BLOCKED** | Numeric PPA comparison engine, sign-off gates, pre-release tag `v0.7.0-physical-baseline` |
+| **Phase 5** | **Verification & Validation** | **PARTIALLY EXECUTED** | `tb_arch_test` PASSED (`arch_test_default.hex`), 10 random seeds generated; Spike ISS awaiting `riscv32-unknown-elf-gcc` & `spike` |
+| **Phase 6** | **Synthesis & Physical Design** | **PHYSICALLY IMPLEMENTED** *(2× 2 KiB OpenRAM SoC)* | OpenLane 2 SKY130 synthesis (`8,759` cells, `110,263 µm²`), OpenSTA (`Fmax_TT = 72.15 MHz`), OpenROAD P&R (`0` TR-DRC) |
+| **Phase 7** | **Optimization & Final Sign-off** | **PPA OPTIMIZED + GDSII** *(Magic/LVS pending)* | OpenLane 2 `phase7_optimized`: `Fmax_TT = 90.42 MHz` (+25.3%), `1.705 mm²` die (-13.9%), `13.88 mW` @ 66.7 MHz, `36.45 MB` GDSII ([ppa_comparison.md](reports/optimization/ppa_comparison.md)) |
 
 ---
 
