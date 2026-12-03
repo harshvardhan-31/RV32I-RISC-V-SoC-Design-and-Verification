@@ -1,0 +1,15 @@
+=================================================================
+Starting Unit Test: tb_uart_controller
+=================================================================
+[PASS] Baud divisor configured to 15 (16 cycles/bit)
+[PASS] Control register configured: tx_en, rx_en, rx_irq_en
+[PASS] UART TX line correctly transitioned to start bit (0)
+[PASS] UART TX completed, tx_busy deasserted
+[PASS] UART RX valid flag asserted
+[PASS] UART IRQ asserted on RX valid
+[PASS] UART received correct data 0x3C
+[PASS] Reading RXDATA successfully consumed buffer and cleared IRQ
+-----------------------------------------------------------------
+Test Summary: 8 Tests, 0 Failures
+-----------------------------------------------------------------
+testbench/unit/tb_uart_controller.sv:190: $finish called at 4235000 (1ps)

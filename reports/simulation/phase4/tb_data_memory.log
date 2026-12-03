@@ -1,0 +1,17 @@
+=================================================================
+Starting Unit Test: tb_data_memory
+=================================================================
+[PASS] Write Word 0xAABBCCDD at 0x1000_0000: write successful
+[PASS] Read Word from 0x1000_0000: read 0xaabbccdd
+[PASS] Write Byte 0 (0x11) at 0x1000_0000: write successful
+[PASS] Read Word after Byte 0 modification: read 0xaabbcc11
+[PASS] Write Byte 2 (0x22) at 0x1000_0000: write successful
+[PASS] Read Word after Byte 2 modification: read 0xaa22cc11
+[PASS] Write Upper Halfword (0x3344) at 0x1000_0000: write successful
+[PASS] Read Word after Upper Halfword write: read 0x3344cc11
+[PASS] Out of bounds read correctly flagged error
+[PASS] Misaligned read correctly flagged error
+-----------------------------------------------------------------
+Test Summary: 10 Tests, 0 Failures
+-----------------------------------------------------------------
+testbench/unit/tb_data_memory.sv:155: $finish called at 236000 (1ps)

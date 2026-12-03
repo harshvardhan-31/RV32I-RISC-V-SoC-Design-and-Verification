@@ -1,0 +1,13 @@
+=================================================================
+Starting System Test: tb_soc_bus_integration
+=================================================================
+[PASS] Data Memory read/write via Interconnect: 0xCAFEBABE
+[PASS] UART Controller register access via Interconnect: BAUD_DIV=50
+[PASS] SPI Master register access via Interconnect: CLK_DIV=8
+[PASS] Timer register access via Interconnect: COMPARE=0x1234
+[PASS] Interrupt Controller register access via Interconnect: ENABLE=0x7
+[PASS] Unmapped address 0x4000_0000 correctly returned error
+-----------------------------------------------------------------
+Test Summary: 6 Tests, 0 Failures
+-----------------------------------------------------------------
+testbench/system/tb_soc_bus_integration.sv:288: $finish called at 475000 (1ps)

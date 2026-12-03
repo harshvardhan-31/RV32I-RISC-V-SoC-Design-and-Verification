@@ -1,0 +1,12 @@
+VCD info: dumpfile sim_out/tb_hazard_integration.vcd opened for output.
+PASS SEQ-A: RAW ALU chain forwarding
+PASS SEQ-B: Load-use verified with EXACTLY 1 stall cycle and 1 bubble insertion
+PASS SEQ-C: Store data forwarding
+PASS SEQ-D: Triple-dependency forwarding chain
+PASS SEQ-E: Multi-cycle data memory wait states (WAIT_CYCLES=2) executed correctly
+PASS SEQ-F: Branch redirect during outstanding memory transaction resolved with NO lost instructions or redirects
+
+==================================================
+ALL 6 HAZARD INTEGRATION TESTS PASSED SUCCESSFULLY
+==================================================
+testbench/system/tb_hazard_integration.sv:400: $finish called at 2355000 (1ps)

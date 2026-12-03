@@ -1,0 +1,18 @@
+VCD info: dumpfile sim_out/tb_hazard_unit.vcd opened for output.
+PASS HAZARD-01-load-use-rs1
+PASS HAZARD-02-load-use-rs2
+PASS HAZARD-03-load-use-rd-x0-no-stall
+PASS HAZARD-04-lui-no-false-dep-rs1
+PASS HAZARD-05-rs2-not-used-no-stall
+PASS HAZARD-06-id-ex-invalid-no-stall
+PASS HAZARD-07-not-a-load-no-stall
+PASS HAZARD-08-redirect-flush
+PASS HAZARD-09-no-redirect-no-flush
+PASS HAZARD-10-lsu-busy-stall-all
+PASS HAZARD-11-lsu-busy-masks-load-use
+PASS HAZARD-12-lsu-busy-masks-redirect
+
+============================
+ALL HAZARD-UNIT TESTS PASSED
+============================
+testbench/unit/tb_hazard_unit.sv:204: $finish called at 12000 (1ps)

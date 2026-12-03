@@ -96,13 +96,13 @@ module tb_instruction_decoder;
         instr = 32'h00F70663;
         check_decode(7'b1100011, 5'd12, 3'b000, 5'd14, 5'd15, 7'b0000000, 1'b1, 1'b1, 1'b0, 1'b0, "B-type BEQ");
 
-        // Test 7: U-type LUI x16, 0x12345 -> imm=0x12345, rd=16, opcode=0110111
+        // Test 7: U-type LUI x16, 0x12345 -> 0x12345837: f7=7'h09, rs2=3, rs1=8, f3=5, rd=16, op=0x37
         instr = 32'h12345837;
-        check_decode(7'b0110111, 5'd16, 3'b100, 5'd4, 5'd26, 7'b0001001, 1'b0, 1'b0, 1'b1, 1'b0, "U-type LUI");
+        check_decode(7'b0110111, 5'd16, 3'b101, 5'd8, 5'd3, 7'b0001001, 1'b0, 1'b0, 1'b1, 1'b0, "U-type LUI");
 
-        // Test 8: J-type JAL x1, 40 -> rd=1, opcode=1101111
+        // Test 8: J-type JAL x1, 40 -> 0x028000EF: f7=7'h01, rs2=8, rs1=0, f3=0, rd=1, op=0x6F
         instr = 32'h028000EF;
-        check_decode(7'b1101111, 5'd1, 3'b000, 5'd0, 5'd0, 7'b0000001, 1'b0, 1'b0, 1'b1, 1'b0, "J-type JAL");
+        check_decode(7'b1101111, 5'd1, 3'b000, 5'd0, 5'd8, 7'b0000001, 1'b0, 1'b0, 1'b1, 1'b0, "J-type JAL");
 
         // Test 9: Illegal Opcode -> opcode=7'b1111111
         instr = 32'hFFFF_FFFF;

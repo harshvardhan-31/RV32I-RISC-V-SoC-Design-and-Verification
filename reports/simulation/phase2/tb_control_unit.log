@@ -1,0 +1,5 @@
+=== Starting tb_control_unit Verification ===
+PASS: SYSTEM ECALL distinction (sys_ecall=1, sys_ebreak=0)
+PASS: SYSTEM EBREAK distinction (sys_ecall=0, sys_ebreak=1)
+=== tb_control_unit PASSED: All 13 checks passed ===
+testbench/unit/tb_control_unit.sv:155: $finish called at 13000 (1ps)

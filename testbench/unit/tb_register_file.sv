@@ -133,10 +133,11 @@ module tb_register_file;
         // Test 6: Same-cycle write and read of same register
         // Write to x15; combinational read sees old value before posedge, updated after posedge
         @(negedge clk);
-        we      = 1'b1;
-        rd_addr = 5'd15;
-        rd_data = 32'hCAFE_BABE;
+        we       = 1'b1;
+        rd_addr  = 5'd15;
+        rd_data  = 32'hCAFE_BABE;
         rs1_addr = 5'd15;
+        rs2_addr = 5'd0;
         check_ports(32'hA000_000F, 32'h0000_0000, "Same cycle read gets registered value before posedge");
 
         @(posedge clk);

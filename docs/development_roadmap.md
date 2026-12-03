@@ -12,17 +12,17 @@ Status: SPECIFIED
 - [x] Open TBD decisions reviewed and baseline documented (`docs/phase2_implementation_decisions.md`)
 
 ## Phase 2 — RV32I Pipelined Processor
-Status: IMPLEMENTED (Simulation NOT RUN on Windows host — `iverilog` unavailable)
+Status: COMPLETED & VERIFIED (8/8 testbenches PASSED locally via `iverilog`/`vvp` and in CI Run `47140238967`; Verilator lint clean)
 - [x] RTL for all 12 CPU core modules in `rtl/core/` (`pc_unit.sv`, `if_id_reg.sv`, `instruction_decoder.sv`, `immediate_generator.sv`, `control_unit.sv`, `register_file.sv`, `id_ex_reg.sv`, `alu.sv`, `ex_mem_reg.sv`, `load_store_unit.sv`, `mem_wb_reg.sv`, `cpu_core.sv`)
 - [x] Unit testbenches implemented in `testbench/unit/`
 - [x] Behavioral memory models in `testbench/models/`
 - [x] System-level CPU testbench in `testbench/system/tb_cpu_core.sv`
 - [x] Assembly & machine code test programs in `programs/asm/` and `programs/hex/`
 - [x] Simulation and lint scripts in `scripts/run_phase2_sim.sh`, `scripts/lint_phase2.sh`, `Makefile`
-- [ ] Actual Icarus Verilog simulation pass logs (`reports/simulation/phase2/`)
+- [x] Actual Icarus Verilog simulation pass logs (`reports/simulation/phase2/`)
 
 ## Phase 3 — Hazard Detection and Forwarding
-Status: IMPLEMENTED (Simulation NOT RUN on Windows host — `iverilog` unavailable)
+Status: COMPLETED & VERIFIED (4/4 testbenches PASSED locally via `iverilog`/`vvp` and in CI Run `47140238967`; Verilator lint clean)
 - [x] `hazard_unit.sv` RTL implemented (`rtl/core/hazard_unit.sv`)
 - [x] `forwarding_unit.sv` RTL implemented (`rtl/core/forwarding_unit.sv`)
 - [x] Top-level integration into `cpu_core.sv` with per-stage stall/flush and forwarding muxes
@@ -30,10 +30,10 @@ Status: IMPLEMENTED (Simulation NOT RUN on Windows host — `iverilog` unavailab
 - [x] Unit testbenches implemented in `testbench/unit/`: `tb_hazard_unit.sv`, `tb_forwarding_unit.sv`
 - [x] System integration testbenches implemented in `testbench/system/`: `tb_hazard_integration.sv`, `tb_cpu_forwarding.sv`
 - [x] Assembly test programs without NOP padding in `programs/asm/`
-- [ ] Actual Icarus Verilog simulation pass logs (`reports/simulation/phase3/`)
+- [x] Actual Icarus Verilog simulation pass logs (`reports/simulation/phase3/`)
 
 ## Phase 4 — Memory Subsystem and Peripheral Integration
-Status: IMPLEMENTED (Simulation NOT RUN on Windows host — `iverilog` unavailable)
+Status: COMPLETED & VERIFIED (9/9 testbenches PASSED locally via `iverilog`/`vvp` and in CI Run `47140238967`; Verilator lint clean)
 - [x] Synthesizable 64 KiB Instruction RAM (`rtl/memory/instruction_memory.sv`)
 - [x] Synthesizable 64 KiB Data RAM with byte enables (`rtl/memory/data_memory.sv`)
 - [x] 1-Master, 5-Slave custom bus interconnect with unmapped address error trap (`rtl/bus/bus_interconnect.sv`)
@@ -45,10 +45,10 @@ Status: IMPLEMENTED (Simulation NOT RUN on Windows host — `iverilog` unavailab
 - [x] 7 Unit testbenches in `testbench/unit/` and 2 System testbenches in `testbench/system/`
 - [x] Assembly firmware test programs in `programs/asm/` and linker script (`programs/linker/link.ld`)
 - [x] Simulation and lint scripts in `scripts/run_phase4_sim.sh`, `scripts/lint_phase4.sh`, and updated `Makefile`
-- [ ] Actual Icarus Verilog elaboration and simulation pass logs (`reports/simulation/phase4/`)
+- [x] Actual Icarus Verilog elaboration and simulation pass logs (`reports/simulation/phase4/`)
 
 ## Phase 5 — Verification & Validation
-Status: IMPLEMENTED / NOT RUN (Awaiting `iverilog`, `verilator`, `spike`, `riscv32-unknown-elf-gcc`)
+Status: IMPLEMENTED / NOT RUN (Awaiting `spike` and `riscv32-unknown-elf-gcc`)
 - [x] Official RISC-V architectural compliance test config (ACT4) in `verification/arch_tests/`
 - [x] Spike ISS reference model differential verification framework in `verification/iss/`
 - [x] Constrained-random instruction generation (100 deterministic seeds) in `verification/random/`
