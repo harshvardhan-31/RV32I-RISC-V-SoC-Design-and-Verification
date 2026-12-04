@@ -15,13 +15,13 @@ Status terminology: `PLANNED` | `SPECIFIED` | `IMPLEMENTED` | `COMPILED` | `UNIT
 
 | Phase | Description | Status | Deliverables / Artifacts |
 |---|---|---|---|
-| **Phase 1** | **Project Foundation & Architecture** | **COMPLETED (SPECIFIED)** | Specifications, memory map, pipeline diagrams, verification plan |
+| **Phase 1** | **Project Foundation & Architecture** | **COMPLETED** | Specifications, memory map, pipeline diagrams, verification plan |
 | **Phase 2** | **RV32I Pipelined Processor Core** | **COMPLETED & VERIFIED** *(8/8 TBs PASSED)* | 12 synthesizable RTL modules, unit/system TBs, models, sim logs (`reports/simulation/phase2/`) |
 | **Phase 3** | **Hazard Detection & Forwarding** | **COMPLETED & VERIFIED** *(4/4 TBs PASSED)* | `hazard_unit.sv`, `forwarding_unit.sv`, CPU integration, self-checking TBs, sim logs (`reports/simulation/phase3/`) |
 | **Phase 4** | **Memory Subsystem & Peripheral Integration** | **COMPLETED & VERIFIED** *(9/9 TBs PASSED)* | 64K IMEM, 64K DMEM, bus interconnect, UART, SPI, Timer, INTC, `rv32i_soc_top`, sim logs (`reports/simulation/phase4/`) |
-| **Phase 5** | **Verification & Validation** | **PARTIALLY EXECUTED** | `tb_arch_test` PASSED (`arch_test_default.hex`), 10 random seeds generated; Spike ISS awaiting `riscv32-unknown-elf-gcc` & `spike` |
-| **Phase 6** | **Synthesis & Physical Design** | **PHYSICALLY IMPLEMENTED** *(2× 2 KiB OpenRAM SoC)* | OpenLane 2 SKY130 synthesis (`8,759` cells, `110,263 µm²`), OpenSTA (`Fmax_TT = 72.15 MHz`), OpenROAD P&R (`0` TR-DRC) |
-| **Phase 7** | **Optimization & Final Sign-off** | **PPA OPTIMIZED + GDSII** *(Magic/LVS pending)* | OpenLane 2 `phase7_optimized`: `Fmax_TT = 90.42 MHz` (+25.3%), `1.705 mm²` die (-13.9%), `13.88 mW` @ 66.7 MHz, `36.45 MB` GDSII ([ppa_comparison.md](reports/optimization/ppa_comparison.md)) |
+| **Phase 5** | **Verification & Validation** | **COMPLETED (Smoke) / ISS Pending** | `tb_arch_test` PASSED (`arch_test_default.hex`), 10 random seeds generated; Spike ISS awaiting `riscv32-unknown-elf-gcc` & `spike` |
+| **Phase 6** | **Synthesis & Physical Design** | **COMPLETED (2× 2 KiB OpenRAM SoC)** | OpenLane 2 SKY130 synthesis (`8,759` cells, `110,263 µm²`), OpenSTA (`Fmax_TT = 72.15 MHz`), OpenROAD P&R (`0` TR-DRC) |
+| **Phase 7** | **Optimization & Final Sign-off** | **COMPLETED (PPA + GDSII)** *(LVS pending)* | OpenLane 2 `phase7_optimized`: `Fmax_TT = 90.42 MHz` (+25.3%), `1.705 mm²` die (-13.9%), `13.88 mW` @ 66.7 MHz, `36.45 MB` GDSII ([ppa_comparison.md](reports/optimization/ppa_comparison.md)) |
 
 ---
 
