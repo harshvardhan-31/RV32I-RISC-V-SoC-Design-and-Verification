@@ -1,0 +1,7 @@
+[ACT4_TB] Initializing ACT4 testbench with HEX: programs/hex/phase5/p5_14_data_mem_boundary.hex
+WARNING: testbench/phase5/tb_arch_test.sv:65: $readmemh(programs/hex/phase5/p5_14_data_mem_boundary.hex): Not enough words in the file for the requested range [0:16383].
+[ACT4_TB] Reset deasserted at time 40000 ns
+[ACT4_TB] Self-loop detected at PC=0x0000003c after 53 cycles.
+[ACT4_TB] Extracting signature to reports/verification/phase5/arch_tests/signature.out...
+[ACT4_TB] TEST EXECUTION FINISHED.
+testbench/phase5/tb_arch_test.sv:83: $finish called at 1110000 (1ps)

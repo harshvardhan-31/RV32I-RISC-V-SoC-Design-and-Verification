@@ -19,7 +19,9 @@ def run_spike(elf_path, log_path, max_instructions=100000):
     cmd = [
         spike_bin,
         "--isa=rv32i",
-        "-m0x00000000:0x10000,0x10000000:0x10000",
+        "--pc=0x80000000",
+        "-m0x7fff0000:0x20000",
+        f"--instructions={max_instructions}",
         "--log-commits",
         f"--log={log_path}",
         elf_path

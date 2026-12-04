@@ -2,8 +2,8 @@
 .section .text
 .globl _start
 _start:
-    lui   x1, 0x7FFFF
-    ori   x1, x1, 0xFFF     /* x1 = 0x7FFFFFFF */
+    lui   x1, 0x80000
+    addi  x1, x1, -1        /* x1 = 0x7FFFFFFF */
     addi  x2, x1, 1         /* Overflow: 0x7FFFFFFF + 1 -> 0x80000000 */
 
     lui   x3, 0x80000       /* x3 = 0x80000000 */

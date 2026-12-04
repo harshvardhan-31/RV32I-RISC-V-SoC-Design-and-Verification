@@ -10,8 +10,8 @@ _start:
     bne   x2, x3, fail
 
     /* Top boundary: 0x1000_FFFC (last 4-byte word of 64 KiB DMEM) */
-    lui   x4, 0x1000F
-    ori   x4, x4, 0xFFC
+    lui   x4, 0x10010
+    addi  x4, x4, -4        /* x4 = 0x1000FFFC */
     li    x5, 0x55667788
     sw    x5, 0(x4)
     lw    x6, 0(x4)

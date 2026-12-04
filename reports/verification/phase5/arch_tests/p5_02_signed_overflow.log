@@ -1,0 +1,7 @@
+[ACT4_TB] Initializing ACT4 testbench with HEX: programs/hex/phase5/p5_02_signed_overflow.hex
+WARNING: testbench/phase5/tb_arch_test.sv:65: $readmemh(programs/hex/phase5/p5_02_signed_overflow.hex): Not enough words in the file for the requested range [0:16383].
+[ACT4_TB] Reset deasserted at time 40000 ns
+[ACT4_TB] Self-loop detected at PC=0x00000028 after 54 cycles.
+[ACT4_TB] Extracting signature to reports/verification/phase5/arch_tests/signature.out...
+[ACT4_TB] TEST EXECUTION FINISHED.
+testbench/phase5/tb_arch_test.sv:83: $finish called at 1130000 (1ps)

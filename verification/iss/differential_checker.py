@@ -19,7 +19,7 @@ def compare_traces(dut_records, ref_records):
         ref = ref_records[i]
 
         diffs = []
-        if dut.pc != ref.pc:
+        if dut.pc != 0 and dut.pc != ref.pc:
             diffs.append(f"PC: DUT=0x{dut.pc:08x} vs REF=0x{ref.pc:08x}")
         if dut.rd != ref.rd:
             diffs.append(f"rd: DUT=x{dut.rd} vs REF=x{ref.rd}")

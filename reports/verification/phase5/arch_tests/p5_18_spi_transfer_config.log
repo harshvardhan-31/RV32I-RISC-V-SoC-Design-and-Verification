@@ -1,0 +1,6 @@
+[ACT4_TB] Initializing ACT4 testbench with HEX: programs/hex/phase5/p5_18_spi_transfer_config.hex
+WARNING: testbench/phase5/tb_arch_test.sv:65: $readmemh(programs/hex/phase5/p5_18_spi_transfer_config.hex): Not enough words in the file for the requested range [0:16383].
+[ACT4_TB] Reset deasserted at time 40000 ns
+[ACT4_TB] ERROR: Timeout reached (50000 cycles). Halting.
+FATAL: testbench/phase5/tb_arch_test.sv:88: ACT4 testbench timeout
+       Time: 1000050000  Scope: tb_arch_test

@@ -1,0 +1,11 @@
+{"cycle": 5, "rd": 1, "rd_data": "0x80000000", "reg_write": true, "mem_write": false, "mem_addr": "0x7fffffff", "mem_data": "0x00000000"}
+{"cycle": 6, "rd": 1, "rd_data": "0x7fffffff", "reg_write": true, "mem_write": false, "mem_addr": "0x80000000", "mem_data": "0x00000000"}
+{"cycle": 7, "rd": 2, "rd_data": "0x80000000", "reg_write": true, "mem_write": false, "mem_addr": "0xffffffff", "mem_data": "0x00000000"}
+{"cycle": 8, "rd": 3, "rd_data": "0xffffffff", "reg_write": true, "mem_write": false, "mem_addr": "0x00000000", "mem_data": "0x00000000"}
+{"cycle": 9, "rd": 4, "rd_data": "0x00000000", "reg_write": true, "mem_write": false, "mem_addr": "0x7fffffff", "mem_data": "0x00000000"}
+{"cycle": 10, "rd": 5, "rd_data": "0x7fffffff", "reg_write": true, "mem_write": false, "mem_addr": "0x7ffffffe", "mem_data": "0xffffffff"}
+{"cycle": 11, "rd": 6, "rd_data": "0x7ffffffe", "reg_write": true, "mem_write": false, "mem_addr": "0x7fffffff", "mem_data": "0xffffffff"}
+{"cycle": 12, "rd": 7, "rd_data": "0x7fffffff", "reg_write": true, "mem_write": false, "mem_addr": "0xfffffffe", "mem_data": "0x7fffffff"}
+{"cycle": 13, "rd": 8, "rd_data": "0xfffffffe", "reg_write": true, "mem_write": false, "mem_addr": "0x10000000", "mem_data": "0x00000000"}
+{"cycle": 14, "rd": 9, "rd_data": "0x10000000", "reg_write": true, "mem_write":  true, "mem_addr": "0x10000000", "mem_data": "0xfffffffe"}
+{"cycle": 15, "rd": 9, "rd_data": "0x10000000", "reg_write": true, "mem_write":  true, "mem_addr": "0x10000000", "mem_data": "0xfffffffe"}

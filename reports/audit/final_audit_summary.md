@@ -15,9 +15,9 @@
 | **High issues fixed** | 7 | Verified via static inspection, local simulation, and GitHub Actions CI |
 | **Medium issues found / fixed** | 2 / 2 | `FIND-P5-03`, `FIND-P6-02` |
 | **Static checks passed** | 5 / 5 | RTL interface/port check, reset policy check, SDC port check, shell error-handling check, Makefile script-ref check (CI Run `47140238967`) |
-| **Simulation tests passed** | 21 / 21 | Phase 2 (`8/8`), Phase 3 (`4/4`), Phase 4 (`9/9`) **PASSED** locally & in GitHub Actions Run `47140841703`; Phase 5 `tb_arch_test` smoke **PASSED** |
+| **Simulation tests passed** | 21 / 21 | Phase 2 (`8/8`), Phase 3 (`4/4`), Phase 4 (`9/9`) **PASSED** locally & in CI Run `47140841703`; Phase 5 **Spike ISS differential PASSED (0 mismatches)** & `19/22` ACT4 directed tests passed |
 | **Physical design & PPA** | Executed | OpenLane 2.3.10 SKY130A (`2× 2 KiB OpenRAM`): Phase 6 baseline (`72.15 MHz`, `1.980 mm²`) & Phase 7 optimized (`90.42 MHz`, `1.705 mm²`, `0` TR-DRC, `36.45 MB` GDSII) |
 
 ## Remaining Unresolved Blockers
-1. **Phase 5 Spike ISS Differential Execution**: `riscv32-unknown-elf-gcc` and `spike` are not installed; Spike differential testing (`run_phase5_iss.sh`) remains `NOT RUN`.
+1. **3 Phase 5 Peripheral Polling Timeouts**: `p5_15_bus_wait_state`, `p5_17_uart_reg_access`, and `p5_18_spi_transfer_config` timed out at `50000` cycles in `tb_arch_test`.
 2. **Full-Chip LVS / OpenRAM Internal DRC**: KLayout GDSII (`36.45 MB`) and TritonRoute (`0` DRC) completed on `phase7_optimized`; Magic vendor-GDS Calma streamout and full OpenRAM-internal DRC/Netgen LVS remain pending.

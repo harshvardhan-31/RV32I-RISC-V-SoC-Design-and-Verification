@@ -3,8 +3,8 @@
 .globl _start
 _start:
     /* Test max positive, max negative, 0, and -1 */
-    lui   x1, 0x7FFFF       /* x1 = 0x7FFFF000 */
-    ori   x1, x1, 0xFFF     /* x1 = 0x7FFFFFFF (INT_MAX) */
+    lui   x1, 0x80000       /* x1 = 0x80000000 */
+    addi  x1, x1, -1        /* x1 = 0x7FFFFFFF (INT_MAX) */
     lui   x2, 0x80000       /* x2 = 0x80000000 (INT_MIN) */
     li    x3, -1            /* x3 = 0xFFFFFFFF */
     li    x4, 0             /* x4 = 0x00000000 */

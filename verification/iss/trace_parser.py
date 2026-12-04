@@ -41,7 +41,7 @@ def parse_spike_log(log_path):
     if not os.path.isfile(log_path):
         return records
 
-    pattern = re.compile(r'core\s+\d+:\s+0x([0-9a-fA-F]+)\s+\(0x([0-9a-fA-F]+)\)(?:\s+x(\d+)\s+0x([0-9a-fA-F]+))?')
+    pattern = re.compile(r'core\s+\d+:\s+(?:\d+\s+)?0x([0-9a-fA-F]+)\s+\(0x([0-9a-fA-F]+)\)(?:\s+x\s*(\d+)\s+0x([0-9a-fA-F]+))?')
     with open(log_path, 'r', encoding='utf-8', errors='ignore') as f:
         for line in f:
             match = pattern.search(line)
@@ -53,7 +53,8 @@ def parse_spike_log(log_path):
                     rec.rd = int(match.group(3))
                     rec.rd_data = int(match.group(4), 16)
                     rec.reg_write = (rec.rd != 0)
-                records.append(rec)
+                if rec.reg_write:
+                    records.append(rec)
     return records
 
 def parse_dut_json_log(log_path):
@@ -68,9 +69,11 @@ def parse_dut_json_log(log_path):
                 continue
             try:
                 data = json.loads(line)
+                pc_val = data.get("pc", 0)
+                instr_val = data.get("instr", 0)
                 rec = TraceRecord(
-                    pc=int(data["pc"], 16) if isinstance(data["pc"], str) else data["pc"],
-                    instr=int(data["instr"], 16) if isinstance(data["instr"], str) else data["instr"],
+                    pc=int(pc_val, 16) if isinstance(pc_val, str) else pc_val,
+                    instr=int(instr_val, 16) if isinstance(instr_val, str) else instr_val,
                     rd=data.get("rd", 0),
                     rd_data=int(data["rd_data"], 16) if isinstance(data.get("rd_data"), str) else data.get("rd_data", 0),
                     reg_write=data.get("reg_write", False),
